@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/worker-execution-result.schema.json",
+  "title": "Worker execution result",
+  "description": "Provider-independent outcome of a worker execution attempt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "execution_id",
+    "worker_instance_id",
+    "outcome",
+    "summary",
+    "produced_artifacts"
+  ],
+  "properties": {
+    "execution_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Matches the execution request identifier."
+    },
+    "worker_instance_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Worker instance that performed this execution."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["succeeded", "failed", "blocked"],
+      "description": "Canonical execution outcome (not workflow gate approval)."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise human-readable summary of the outcome."
+    },
+    "produced_artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact_ref"
+      },
+      "description": "References to artifacts produced by the worker."
+    },
+    "failure_code": {
+      "type": "string",
+      "enum": ["worker_error", "contract_violation", "unavailable"],
+      "description": "Optional machine-readable failure classification when outcome is failed."
+    },
+    "blocking_reason": {
+      "type": ["string", "null"],
+      "enum": ["credentials", "human_decision", "external_config", null],
+      "description": "Factory blocker when outcome is blocked; not a human decision itself."
+    }
+  },
+  "$defs": {
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "outcome": { "const": "blocked" } },
+        "required": ["outcome"]
+      },
+      "then": {
+        "required": ["blocking_reason"],
+        "properties": {
+          "blocking_reason": {
+            "type": "string",
+            "enum": ["credentials", "human_decision", "external_config"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "outcome": { "const": "failed" } },
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": {
+          "blocking_reason": { "const": null }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "outcome": { "const": "succeeded" } },
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": {
+          "blocking_reason": { "const": null },
+          "failure_code": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/qa.schema.json",
+  "title": "Automated QA result",
+  "description": "Structured outcome of deterministic QA checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "checks"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "fail"],
+      "description": "Overall automated QA outcome."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "passed", "details"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "details": {
+            "type": "string",
+            "description": "Concise check output or failure reason."
+          }
+        }
+      },
+      "description": "Per-check results."
+    }
+  }
+}

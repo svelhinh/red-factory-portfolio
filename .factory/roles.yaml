@@ -1,0 +1,51 @@
+# Stable Red Factory roles (configuration, not worker instances).
+# Agent prompts live in agents/; this file defines identity and scope only.
+
+roles:
+  product:
+    scope: shared
+    agent: agents/product.md
+    capabilities:
+      - product_spec
+
+  designer:
+    scope: shared
+    agent: agents/designer.md
+    capabilities:
+      - design_draft
+
+  reviewer:
+    scope: shared
+    agent: agents/reviewer.md
+    capabilities:
+      - code_review
+
+  security_reviewer:
+    scope: shared
+    agent: agents/security.md
+    capabilities:
+      - security_review
+
+  visual_reviewer:
+    scope: shared
+    agent: agents/visual-reviewer.md
+    capabilities:
+      - visual_qa
+
+  flutter_developer:
+    scope: team
+    team_id: mobile
+    domain: mobile
+    technology: flutter
+    agent: agents/developer.md
+    capabilities:
+      - implementation
+
+  python_developer:
+    scope: team
+    team_id: platform
+    domain: mobile
+    technology: python
+    agent: agents/developer.md
+    capabilities:
+      - implementation

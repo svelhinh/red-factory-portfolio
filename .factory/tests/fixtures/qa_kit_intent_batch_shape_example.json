@@ -1,0 +1,40 @@
+{
+  "schema_version": "qa_kit_intent_batch.v1",
+  "batch": {
+    "session_fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+    "batch_index": 0,
+    "batch_id": "0000000000000000000000000000000000000000000000000000000000000000",
+    "scenario_ids": ["EXAMPLE-01"]
+  },
+  "scenarios": [
+    {
+      "scenario_id": "EXAMPLE-01",
+      "launcher_support": "guided",
+      "prepare": [{ "type": "reset_store" }],
+      "steps": [
+        {
+          "step_id": "verify-import",
+          "label_fr": "Import",
+          "operation": { "type": "verify_import" },
+          "expect": { "type": "no_exception" }
+        }
+      ],
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Réinitialisez le magasin.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Observez l'état initial.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Magasin vide.",
+            "verify_fr": "Confirmez l'observation.",
+            "continue_fr": "Continuez.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "PASS si l'import et l'observation correspondent au plan QA."
+      }
+    }
+  ]
+}

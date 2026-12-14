@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/design.schema.json",
+  "title": "Design stage output",
+  "description": "Normalized contract pointing to the authoritative UI design source (not the design itself).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "components",
+    "states",
+    "responsive_rules",
+    "accessibility_requirements",
+    "provider",
+    "status",
+    "design_iteration_id",
+    "source"
+  ],
+  "properties": {
+    "design_iteration_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Orchestration-owned design revision identifier; Designer echoes immutable task context."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise design intent for implementation and visual QA."
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Named UI components or regions to implement."
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "UI states to cover (e.g. empty, loading, error)."
+    },
+    "responsive_rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Breakpoint or layout rules."
+    },
+    "accessibility_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Accessibility expectations for implementation and QA."
+    },
+    "provider": {
+      "type": "string",
+      "enum": ["figma"],
+      "description": "Authoritative design provider for this artifact."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "changes_requested"],
+      "description": "Designer workflow status only; human approval is a separate record."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_key", "nodes"],
+      "description": "Stable provider identifiers for the authoritative design (not prose).",
+      "properties": {
+        "file_key": {
+          "type": "string",
+          "description": "Figma file key (primary identifier; not a full URL)."
+        },
+        "nodes": {
+          "type": "array",
+          "description": "Frames, components, or nodes relevant for implementation.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["node_id"],
+            "properties": {
+              "node_id": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Figma node id (e.g. 12:34)."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Optional human-readable node label."
+              }
+            }
+          }
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional Figma URL metadata; not used as the primary identifier."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": "qa_plan.v1",
+  "planning_id": "live.e2e.11bo.tasks.v1",
+  "acceptance_criteria": [
+    "Le module tasks.py expose TaskStore avec identifiants stables uniques, listage dans l’ordre de création, et opérations add, complete, reactivate, delete, list et filtre par statut.",
+    "add_task(title) refuse les titres vides ou uniquement composés d’espaces ; les nouvelles tâches sont actives ; la méthode retourne l’identifiant de la tâche.",
+    "complete_task, reactivate_task et delete_task modifient ou retirent des tâches existantes ; les identifiants inconnus produisent des erreurs claires et cohérentes (KeyError).",
+    "list_tasks() et list_tasks(status) avec status « active » ou « completed » ; un filtre de statut invalide lève ValueError.",
+    "Les identifiants restent uniques dans le magasin et ne sont jamais réutilisés après une suppression.",
+    "list_tasks ne modifie pas l’état interne des tâches stockées (copies retournées).",
+    "L’ordre de listage est déterministe et suit l’ordre de création des tâches encore présentes.",
+    "Le fichier tests/test_tasks.py contient des tests unitaires couvrant ces comportements ; exécution possible avec la bibliothèque standard uniquement, sans dépendance à favorites.py ni persistance fichier/réseau/UI."
+  ],
+  "coverage_note": null,
+  "scenarios": [
+    {
+      "scenario_id": "QA-TASKS-01",
+      "title_fr": "Démarrage : import TaskStore depuis la racine du projet",
+      "instructions_fr": "Dans un terminal, se placer à la racine du workspace où se trouvent tasks.py et le dossier tests/. Lancer `python` (REPL). Exécuter : `from tasks import TaskStore` puis `store = TaskStore()`. Vérifier qu’aucune exception n’apparaît.",
+      "expected_result_fr": "TaskStore s’instancie sans erreur ; le module tasks est importable depuis la racine du projet.",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-02",
+      "title_fr": "add_task rejette titre vide et espaces seuls",
+      "instructions_fr": "Dans le REPL avec une instance TaskStore fraîche : appeler `store.add_task(\"\")` puis, après reset ou nouvelle instance, `store.add_task(\"   \\t\\n  \")`.",
+      "expected_result_fr": "Chaque appel lève ValueError ; le message mentionne que le titre ne doit pas être vide ou whitespace-only ; aucune tâche n’est ajoutée (list_tasks() reste vide sur instance neuve).",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-03",
+      "title_fr": "add_task crée une tâche active et retourne un id",
+      "instructions_fr": "Instance neuve : `tid = store.add_task(\"Acheter du lait\")` puis `store.list_tasks()`.",
+      "expected_result_fr": "tid est une chaîne non vide ; list_tasks renvoie une entrée avec id égal à tid, title « Acheter du lait », status « active ».",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-04",
+      "title_fr": "complete_task et filtre completed",
+      "instructions_fr": "Créer une tâche, noter son id, appeler `store.complete_task(tid)`, puis `store.list_tasks(status=\"completed\")` et `store.list_tasks(status=\"active\")`.",
+      "expected_result_fr": "La tâche apparaît dans list_tasks(status=\"completed\") avec status « completed » ; elle n’apparaît plus dans list_tasks(status=\"active\").",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-05",
+      "title_fr": "reactivate_task remet une tâche en active",
+      "instructions_fr": "Après complete_task sur une tâche, appeler `store.reactivate_task(tid)` puis lister active et completed.",
+      "expected_result_fr": "La tâche est de nouveau listée en « active » et absente du filtre « completed ».",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-06",
+      "title_fr": "delete_task retire la tâche des listes",
+      "instructions_fr": "Créer une tâche, `store.delete_task(tid)`, puis `store.list_tasks()`.",
+      "expected_result_fr": "list_tasks() ne contient plus cette tâche ; delete sur le même id ensuite doit lever KeyError (id inconnu).",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-07",
+      "title_fr": "Erreurs KeyError pour ids inconnus (complete, reactivate, delete)",
+      "instructions_fr": "Instance neuve : tenter `store.complete_task(\"999\")`, `store.reactivate_task(\"missing\")`, `store.delete_task(\"0\")` (une opération à la fois, nouvelle instance ou ids garantis absents).",
+      "expected_result_fr": "Chaque opération lève KeyError ; le message contient une indication d’identifiant inconnu (ex. « unknown »).",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-08",
+      "title_fr": "list_tasks sans filtre et ordre de création",
+      "instructions_fr": "Instance neuve : ajouter « First », « Second », compléter First, ajouter « Third », supprimer Second, puis `store.list_tasks()` et noter ids et titles.",
+      "expected_result_fr": "Deux tâches restantes, dans l’ordre First puis Third (ids correspondant aux deux premières créations encore présentes), titres « First » et « Third ».",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-09",
+      "title_fr": "Filtres active et completed sur plusieurs tâches",
+      "instructions_fr": "Créer « Active one », « Will complete » (puis la compléter), « Another active » ; appeler list_tasks(), list_tasks(status=\"active\"), list_tasks(status=\"completed\").",
+      "expected_result_fr": "Trois tâches au total ; deux active (première et troisième) ; une completed (deuxième) ; les ids correspondent aux créations.",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-10",
+      "title_fr": "Filtre de statut invalide",
+      "instructions_fr": "Au moins une tâche en magasin : `store.list_tasks(status=\"pending\")` puis `store.list_tasks(status=\"\")`.",
+      "expected_result_fr": "ValueError avec message indiquant un filtre de statut invalide et les valeurs autorisées active/completed.",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-11",
+      "title_fr": "Unicité des ids et non-réutilisation après suppression",
+      "instructions_fr": "Ajouter « First », « Second », supprimer id de First, ajouter « Third » ; comparer les ids retournés et list_tasks().",
+      "expected_result_fr": "Ids successifs « 1 », « 2 », « 3 » pour les trois ajouts ; après suppression du premier, list_tasks ne contient plus « 1 » ; le troisième ajout a id « 3 », pas « 1 ».",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-12",
+      "title_fr": "list_tasks ne mute pas le magasin interne",
+      "instructions_fr": "Ajouter « Original », `before = store.list_tasks()`, `returned = store.list_tasks()`, modifier `returned[0][\"title\"]` et `returned[0][\"status\"]`, puis `after = store.list_tasks()`.",
+      "expected_result_fr": "before et after identiques ; title reste « Original », status « active ».",
+      "required": true
+    },
+    {
+      "scenario_id": "QA-TASKS-13",
+      "title_fr": "Exécution des tests unitaires fournis (contrôle de non-régression)",
+      "instructions_fr": "À la racine du projet, exécuter `python -m unittest tests.test_tasks` ou `python -m unittest discover -s tests -p test_tasks.py`. Observer la sortie console.",
+      "expected_result_fr": "La suite se termine avec OK (tous les tests passent) ou une liste explicite d’échecs à remonter ; l’opérateur ne conclut pas l’acceptation produit uniquement sur ce résultat sans avoir validé les scénarios REPL requis.",
+      "required": false
+    }
+  ],
+  "execution_environment": {
+    "profile": "python_stdlib",
+    "adapter_id": "python_stdlib_v1",
+    "launch_instructions_fr": [
+      "Ouvrir un terminal et se placer à la racine du workspace matérialisé (répertoire contenant tasks.py et le dossier tests/).",
+      "Vérifier Python 3 disponible : `python --version` ou `py -3 --version` sous Windows.",
+      "Pour tests automatisés de la livraison : `python -m unittest tests.test_tasks` depuis cette racine.",
+      "Pour validation manuelle : lancer `python` et importer `from tasks import TaskStore` comme dans les scénarios."
+    ],
+    "interactive_launcher_status": "pending_qa_agent_integration",
+    "workspace_entry_hints": [
+      "tasks.py",
+      "tests/test_tasks.py"
+    ]
+  }
+}

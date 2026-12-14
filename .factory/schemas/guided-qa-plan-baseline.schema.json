@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/guided-qa-plan-baseline.schema.json",
+  "title": "Guided QA plan baseline",
+  "description": "Deterministic projection of an authoritative QA plan into a guided-only preparation. Compilation is not functional verification and authorizes no feature execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "planning_id",
+    "derivation",
+    "model_assisted",
+    "functional_verification",
+    "automatic_pass",
+    "ai_executable_enhancement",
+    "profile",
+    "adapter_id",
+    "identity_status",
+    "identity_note_fr",
+    "launch_instructions_fr",
+    "scenarios"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "guided_qa_plan_baseline.v1"
+    },
+    "planning_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "derivation": {
+      "const": "deterministic_plan_projection"
+    },
+    "model_assisted": {
+      "const": false
+    },
+    "functional_verification": {
+      "const": false
+    },
+    "automatic_pass": {
+      "const": false
+    },
+    "ai_executable_enhancement": {
+      "const": "not_included"
+    },
+    "profile": {
+      "enum": ["python_stdlib", "flutter", "unity"]
+    },
+    "adapter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identity_status": {
+      "enum": ["unbound", "published_record_matched"]
+    },
+    "identity_note_fr": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_plan_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "coverage_note": {
+      "type": ["string", "null"]
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "launch_instructions_fr": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "artifact_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_storage_id", "patch_sha256"],
+      "properties": {
+        "artifact_storage_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "patch_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scenario"
+      }
+    }
+  },
+  "$defs": {
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "title_fr",
+        "instructions_fr",
+        "expected_result_fr",
+        "required",
+        "execution_capability",
+        "functional_coverage",
+        "human_verdict_required",
+        "technical_evidence",
+        "automated_result",
+        "executable_operation_count",
+        "operator_notice_fr"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+        },
+        "title_fr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instructions_fr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_result_fr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "execution_capability": {
+          "const": "guided_only"
+        },
+        "functional_coverage": {
+          "const": "unverified"
+        },
+        "human_verdict_required": {
+          "const": true
+        },
+        "technical_evidence": {
+          "const": "absent"
+        },
+        "automated_result": {
+          "const": "not_run"
+        },
+        "executable_operation_count": {
+          "const": 0
+        },
+        "operator_notice_fr": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

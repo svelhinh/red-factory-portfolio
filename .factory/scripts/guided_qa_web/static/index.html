@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Validation QA — Red Factory</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("guided_qa_theme");
+          document.documentElement.setAttribute(
+            "data-theme",
+            saved === "light" ? "light" : "dark"
+          );
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="topbar-copy">
+          <h1>Validation QA locale</h1>
+          <p class="subtitle" id="sessionSubtitle">Chargement…</p>
+          <p id="sessionBanner" class="session-banner hidden" role="note"></p>
+        </div>
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn theme-toggle"
+            id="btnThemeToggle"
+            aria-pressed="true"
+            title="Basculer clair / sombre"
+          >
+            Thème clair
+          </button>
+          <div class="progress-chip" id="progressChip">0 / 0</div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="sidebar" aria-label="Liste des tests">
+          <h2>Scénarios</h2>
+          <ul id="scenarioList" class="scenario-list"></ul>
+          <button type="button" class="btn secondary" id="btnSummary">
+            Voir le bilan
+          </button>
+        </aside>
+
+        <section class="workspace" id="workspacePanel">
+          <div id="welcomeView" class="card welcome">
+            <h2>Bienvenue</h2>
+            <p id="welcomeText">
+              Choisissez un scénario dans la liste. Suivez les actions, puis
+              enregistrez votre verdict.
+            </p>
+            <div id="launchBlock" class="hidden">
+              <h3>Préparer l'environnement</h3>
+              <ul id="launchList"></ul>
+            </div>
+          </div>
+
+          <div id="scenarioView" class="hidden">
+            <div class="card scenario-head">
+              <p class="scenario-kicker" id="scenarioKicker"></p>
+              <h2 id="scenarioTitle"></h2>
+              <p class="objective" id="scenarioObjective"></p>
+              <p class="note hidden" id="coverageNote"></p>
+              <p class="note hidden" id="tasks12Note"></p>
+            </div>
+
+            <div class="card" id="actionsCard">
+              <h3>Actions</h3>
+              <div id="prerequisiteBlock" class="hidden">
+                <p class="section-label">Avant ces actions</p>
+                <ul id="prerequisiteList"></ul>
+              </div>
+              <ol id="actionList" class="action-list"></ol>
+              <div id="planInstructionFallback" class="hidden">
+                <p class="section-label">Instruction du plan</p>
+                <p id="planInstructionText"></p>
+              </div>
+              <div id="executableStep">
+                <div class="step-header">
+                  <span class="step-badge" id="stepBadge">Étape</span>
+                  <div class="step-nav">
+                    <button type="button" class="btn secondary" id="btnPrev">
+                      Étape précédente
+                    </button>
+                    <button type="button" class="btn secondary" id="btnNext">
+                      Étape suivante
+                    </button>
+                  </div>
+                </div>
+                <p class="lead" id="stepDo"></p>
+                <p><strong>Action :</strong> <span id="stepAction"></span></p>
+                <form id="stepForm" class="step-form"></form>
+                <div class="actions-row">
+                  <button type="button" class="btn primary" id="btnExecute">
+                    Exécuter cette étape
+                  </button>
+                  <button type="button" class="btn secondary" id="btnReset">
+                    Réinitialiser les données
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card expected-box" id="expectedCard">
+              <h3>Résultat attendu</h3>
+              <p id="stepExpected"></p>
+              <p class="muted" id="stepVerify"></p>
+            </div>
+
+            <div class="grid-two" id="observationGrid">
+              <div class="card observed">
+                <h3>Résultat observé</h3>
+                <pre id="observedText">(aucune action exécutée pour l'instant)</pre>
+              </div>
+              <div class="card expected-ref">
+                <h3>Rappel attendu</h3>
+                <pre id="expectedRefText">—</pre>
+              </div>
+            </div>
+
+            <details class="card technical" id="technicalDetails">
+              <summary>Détails techniques</summary>
+              <pre id="technicalText">—</pre>
+            </details>
+
+            <div class="card verdict-card">
+              <h3>Votre confirmation</h3>
+              <p id="verdictHint" class="muted"></p>
+              <button type="button" class="btn warn hidden" id="btnAcknowledge">
+                J'ai effectué ces actions moi-même
+              </button>
+              <p id="ackNote" class="ack-note hidden">
+                Cette confirmation n'exécute rien et ne valide pas le scénario.
+              </p>
+              <label for="observationField">Commentaire (optionnel)</label>
+              <textarea id="observationField" rows="2"></textarea>
+              <div class="verdict-buttons">
+                <button type="button" class="btn success" data-verdict="pass">
+                  Conforme (PASS)
+                </button>
+                <button type="button" class="btn danger" data-verdict="fail">
+                  Non conforme (FAIL)
+                </button>
+                <button type="button" class="btn warn" data-verdict="blocked">
+                  Bloqué (BLOCKED)
+                </button>
+              </div>
+              <p
+                id="verdictFeedback"
+                class="verdict-feedback"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></p>
+              <p class="progress-line" id="stepProgress"></p>
+              <div class="actions-row">
+                <button type="button" class="btn secondary" id="btnNextScenario">
+                  Scénario suivant
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="summaryView" class="hidden card">
+            <h2>Bilan</h2>
+            <p id="summaryNote" class="muted"></p>
+            <div id="summaryCounts" class="summary-metrics"></div>
+            <div id="summaryAttention"></div>
+            <button
+              type="button"
+              class="btn secondary"
+              id="btnSummaryDetail"
+              aria-expanded="false"
+              aria-controls="summaryDetail"
+            >
+              Afficher le détail des scénarios
+            </button>
+            <div id="summaryDetail" class="hidden">
+              <table class="summary-table">
+                <thead>
+                  <tr>
+                    <th>Scénario</th>
+                    <th>Verdict</th>
+                    <th>Commentaire</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryBody"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn secondary" id="btnBackFromSummary">
+              Retour aux scénarios
+            </button>
+          </div>
+        </section>
+      </main>
+      <footer class="footer">
+        <span id="modeBadge"></span>
+        <button type="button" class="btn link" id="btnEndSession">
+          Terminer la session
+        </button>
+      </footer>
+    </div>
+    <div id="toast" class="toast hidden" role="status"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

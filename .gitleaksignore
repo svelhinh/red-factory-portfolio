@@ -1,0 +1,3 @@
+# Historical synthetic credential fixture used by sanitization tests.
+# The current fixture no longer stores the token-like value literally.
+21d9e476fbd349a0fa54ec0624c5866219821e37:.factory/tests/test_github.py:generic-api-key:260

@@ -1,0 +1,256 @@
+diff --git a/tasks.py b/tasks.py
+new file mode 100644
+index 0000000..9ae235c
+--- /dev/null
++++ b/tasks.py
+@@ -0,0 +1,65 @@
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import Any, Literal
++
++TaskStatus = Literal["active", "completed"]
++_VALID_STATUSES = frozenset({"active", "completed"})
++
++
++@dataclass
++class _Task:
++    id: str
++    title: str
++    status: TaskStatus
++
++
++class TaskStore:
++    def __init__(self) -> None:
++        self._tasks: dict[str, _Task] = {}
++        self._creation_order: list[str] = []
++        self._next_id = 1
++
++    def add_task(self, title: str) -> str:
++        if not title or not title.strip():
++            raise ValueError("title must not be empty or whitespace-only")
++        task_id = str(self._next_id)
++        self._next_id += 1
++        self._tasks[task_id] = _Task(id=task_id, title=title, status="active")
++        self._creation_order.append(task_id)
++        return task_id
++
++    def complete_task(self, task_id: str) -> None:
++        self._tasks[self._require_task_id(task_id)].status = "completed"
++
++    def reactivate_task(self, task_id: str) -> None:
++        self._tasks[self._require_task_id(task_id)].status = "active"
++
++    def delete_task(self, task_id: str) -> None:
++        self._require_task_id(task_id)
++        del self._tasks[task_id]
++        self._creation_order = [tid for tid in self._creation_order if tid != task_id]
++
++    def list_tasks(self, status: str | None = None) -> list[dict[str, Any]]:
++        if status is not None and status not in _VALID_STATUSES:
++            raise ValueError(
++                f"invalid status filter: {status!r}; must be 'active' or 'completed'"
++            )
++        result: list[dict[str, Any]] = []
++        for task_id in self._creation_order:
++            task = self._tasks.get(task_id)
++            if task is None:
++                continue
++            if status is not None and task.status != status:
++                continue
++            result.append(self._task_copy(task))
++        return result
++
++    def _require_task_id(self, task_id: str) -> str:
++        if task_id not in self._tasks:
++            raise KeyError(f"unknown task id: {task_id!r}")
++        return task_id
++
++    @staticmethod
++    def _task_copy(task: _Task) -> dict[str, Any]:
++        return {"id": task.id, "title": task.title, "status": task.status}
+diff --git a/tests/test_tasks.py b/tests/test_tasks.py
+new file mode 100644
+index 0000000..acb246e
+--- /dev/null
++++ b/tests/test_tasks.py
+@@ -0,0 +1,179 @@
++"""Unit tests for TaskStore (in-memory, no external dependencies)."""
++
++from __future__ import annotations
++
++import sys
++import unittest
++from pathlib import Path
++
++# Allow importing tasks from project root when running tests from repo root.
++_ROOT = Path(__file__).resolve().parent.parent
++if str(_ROOT) not in sys.path:
++    sys.path.insert(0, str(_ROOT))
++
++from tasks import TaskStore
++
++
++class TestAddTaskTitleValidation(unittest.TestCase):
++    def setUp(self) -> None:
++        self.store = TaskStore()
++
++    def test_rejects_empty_title(self) -> None:
++        with self.assertRaises(ValueError) as ctx:
++            self.store.add_task("")
++        self.assertIn("empty", str(ctx.exception).lower())
++
++    def test_rejects_whitespace_only_title(self) -> None:
++        with self.assertRaises(ValueError):
++            self.store.add_task("   \t\n  ")
++
++
++class TestAddTaskActiveDefault(unittest.TestCase):
++    def setUp(self) -> None:
++        self.store = TaskStore()
++
++    def test_new_task_is_active(self) -> None:
++        task_id = self.store.add_task("Buy milk")
++        tasks = self.store.list_tasks()
++        self.assertEqual(len(tasks), 1)
++        self.assertEqual(tasks[0]["id"], task_id)
++        self.assertEqual(tasks[0]["status"], "active")
++
++
++class TestCompleteReactivateDeleteHappyPaths(unittest.TestCase):
++    def setUp(self) -> None:
++        self.store = TaskStore()
++        self.task_id = self.store.add_task("Task A")
++
++    def test_complete_task(self) -> None:
++        self.store.complete_task(self.task_id)
++        self.assertEqual(
++            self.store.list_tasks(status="completed")[0]["status"], "completed"
++        )
++
++    def test_reactivate_task(self) -> None:
++        self.store.complete_task(self.task_id)
++        self.store.reactivate_task(self.task_id)
++        self.assertEqual(
++            self.store.list_tasks(status="active")[0]["status"], "active"
++        )
++
++    def test_delete_task(self) -> None:
++        self.store.delete_task(self.task_id)
++        self.assertEqual(self.store.list_tasks(), [])
++
++
++class TestUnknownIdErrors(unittest.TestCase):
++    def setUp(self) -> None:
++        self.store = TaskStore()
++
++    def test_complete_unknown_id_raises_key_error(self) -> None:
++        with self.assertRaises(KeyError) as ctx:
++            self.store.complete_task("999")
++        self.assertIn("unknown", str(ctx.exception).lower())
++
++    def test_reactivate_unknown_id_raises_key_error(self) -> None:
++        with self.assertRaises(KeyError):
++            self.store.reactivate_task("missing")
++
++    def test_delete_unknown_id_raises_key_error(self) -> None:
++        with self.assertRaises(KeyError):
++            self.store.delete_task("0")
++
++
++class TestListTasksFiltering(unittest.TestCase):
++    def setUp(self) -> None:
++        self.store = TaskStore()
++        self.a = self.store.add_task("Active one")
++        self.b = self.store.add_task("Will complete")
++        self.store.complete_task(self.b)
++        self.c = self.store.add_task("Another active")
++
++    def test_list_all_tasks(self) -> None:
++        all_tasks = self.store.list_tasks()
++        self.assertEqual(len(all_tasks), 3)
++        ids = [t["id"] for t in all_tasks]
++        self.assertEqual(ids, [self.a, self.b, self.c])
++
++    def test_list_active_only(self) -> None:
++        active = self.store.list_tasks(status="active")
++        self.assertEqual(len(active), 2)
++        self.assertTrue(all(t["status"] == "active" for t in active))
++        self.assertEqual({t["id"] for t in active}, {self.a, self.c})
++
++    def test_list_completed_only(self) -> None:
++        completed = self.store.list_tasks(status="completed")
++        self.assertEqual(len(completed), 1)
++        self.assertEqual(completed[0]["id"], self.b)
++        self.assertEqual(completed[0]["status"], "completed")
++
++
++class TestInvalidStatusFilter(unittest.TestCase):
++    def setUp(self) -> None:
++        self.store = TaskStore()
++        self.store.add_task("x")
++
++    def test_invalid_status_raises_value_error(self) -> None:
++        with self.assertRaises(ValueError) as ctx:
++            self.store.list_tasks(status="pending")
++        self.assertIn("invalid status filter", str(ctx.exception).lower())
++
++    def test_empty_string_status_invalid(self) -> None:
++        with self.assertRaises(ValueError):
++            self.store.list_tasks(status="")
++
++
++class TestIdUniquenessAndNoReuseAfterDelete(unittest.TestCase):
++    def setUp(self) -> None:
++        self.store = TaskStore()
++
++    def test_ids_are_unique_and_monotonic(self) -> None:
++        id1 = self.store.add_task("One")
++        id2 = self.store.add_task("Two")
++        id3 = self.store.add_task("Three")
++        self.assertNotEqual(id1, id2)
++        self.assertNotEqual(id2, id3)
++        self.assertEqual({id1, id2, id3}, {"1", "2", "3"})
++
++    def test_deleted_id_not_reused(self) -> None:
++        first = self.store.add_task("First")
++        second = self.store.add_task("Second")
++        self.store.delete_task(first)
++        third = self.store.add_task("Third")
++        self.assertEqual(second, "2")
++        self.assertEqual(third, "3")
++        self.assertNotIn(first, [t["id"] for t in self.store.list_tasks()])
++
++
++class TestCreationOrderListing(unittest.TestCase):
++    def test_list_preserves_creation_order(self) -> None:
++        store = TaskStore()
++        t1 = store.add_task("First")
++        t2 = store.add_task("Second")
++        store.complete_task(t1)
++        t3 = store.add_task("Third")
++        store.delete_task(t2)
++        listed = store.list_tasks()
++        self.assertEqual([t["id"] for t in listed], [t1, t3])
++        self.assertEqual([t["title"] for t in listed], ["First", "Third"])
++
++
++class TestListTasksDoesNotAlterInternalState(unittest.TestCase):
++    def test_list_returns_copies_and_leaves_store_unchanged(self) -> None:
++        store = TaskStore()
++        task_id = store.add_task("Original")
++        before = store.list_tasks()
++        returned = store.list_tasks()
++        returned[0]["title"] = "Mutated"
++        returned[0]["status"] = "completed"
++        after = store.list_tasks()
++        self.assertEqual(before, after)
++        self.assertEqual(after[0]["title"], "Original")
++        self.assertEqual(after[0]["status"], "active")
++        store.complete_task(task_id)
++        self.assertEqual(store.list_tasks(status="active"), [])
++        self.assertEqual(store.list_tasks(status="completed")[0]["id"], task_id)
++
++
++if __name__ == "__main__":
++    unittest.main()

@@ -1,0 +1,203 @@
+# M0 factory configuration (transitions are declarative; orchestration not implemented yet)
+
+workflow:
+  states:
+    - new
+    - product
+    - design
+    - implementation
+    - review
+    - security
+    - qa
+    - visual_qa
+    - human_qa
+    - release
+    - done
+
+  # Only listed transitions are valid. Unlisted from/to pairs must be rejected.
+  transitions:
+    - from: new
+      to: product
+
+    - from: product
+      to: design
+      when:
+        requires_ui: true
+
+    - from: product
+      to: implementation
+      when:
+        requires_ui: false
+
+    - from: design
+      to: implementation
+
+    - from: implementation
+      to: review
+
+    - from: review
+      to: security
+
+    - from: review
+      to: implementation
+
+    - from: security
+      to: qa
+
+    - from: security
+      to: implementation
+
+    - from: qa
+      to: visual_qa
+      when:
+        requires_ui: true
+
+    - from: qa
+      to: human_qa
+      when:
+        requires_ui: false
+
+    - from: qa
+      to: implementation
+
+    - from: visual_qa
+      to: human_qa
+
+    - from: visual_qa
+      to: implementation
+
+    - from: human_qa
+      to: release
+
+    - from: human_qa
+      to: implementation
+
+    - from: release
+      to: done
+
+blocking_reasons:
+  - credentials
+  - human_decision
+  - external_config
+
+# Process-local parallel WorkerExecution fan-out (M0 Step 11F).
+# Cross-process global concurrency is not limited here; WorkspaceLease remains authoritative per execution.
+worker_execution:
+  max_parallel_workers: 2
+
+# Domain + technology capability profiles (M0). Core workflow stays domain-agnostic;
+# implementation stacks register here. Future domains (web, backend, game, …) are
+# extension points — not listed until implemented.
+capabilities:
+  profiles:
+    - id: mobile-flutter
+      domain: mobile
+      technology: flutter
+      team_id: mobile
+      enabled: true
+
+# UI design source (M0 Step 10A). Credentials and MCP access stay outside the repo.
+design:
+  provider: figma
+  source_of_truth: true
+  remote_verification_required: true
+  principle: >-
+    For UI tasks, implementation must be derived from an approved design source
+    whose remote references were verified by the trusted connector layer.
+    In M0, the configured design source is Figma.
+
+  # Deterministic execution routing (M0 Step 10E). No Figma Make integration yet.
+  execution:
+    default_strategy: direct_figma
+    strategies:
+      direct_figma:
+        enabled: true
+        scarce_resource: false
+      figma_make:
+        enabled: true
+        scarce_resource: true
+        max_invocations_per_task: 1
+        require_explicit_reason: true
+
+# Deterministic security runs before any AI security review (M0 Step 9A).
+# Chain: implementation → review → deterministic scans → normalized scan artifact
+# → AI security review (when policy requires) → QA.
+security:
+  principle: Deterministic security tooling runs before AI security review.
+  scan_categories:
+    - secrets
+    - dependencies
+    - sast
+  risk_levels:
+    low:
+      deterministic_scans: required
+      ai_security_review: not_required_by_default
+      ai_security_review_when: deterministic_findings_need_interpretation_or_high_severity
+    medium:
+      deterministic_scans: required
+      ai_security_review: required
+    high:
+      deterministic_scans: required
+      ai_security_review: required
+      human_security_approval: future_policy_not_implemented
+
+  # Pre-provisioned on red-factory-windows (Step 9B). Paths are runner infrastructure only.
+  scanners:
+    secrets:
+      provider: gitleaks
+      version: "8.30.0"
+      windows_path: 'D:\red-factory-tools\gitleaks\8.30.0\gitleaks.exe'
+
+    dependencies:
+      provider: pip-audit
+      version: "2.10.1"
+      windows_path: 'D:\red-factory-tools\pip-audit\2.10.1\.venv\Scripts\pip-audit.exe'
+
+    sast:
+      provider: semgrep
+      version: "1.180.0"
+      windows_path: 'D:\red-factory-tools\semgrep\1.180.0\.venv\Scripts\semgrep.exe'
+
+# Autonomous GitHub repository provisioning (M0 Step 11W).
+# Standing authorization: when enabled with a trusted owner, eligible new-project
+# requests may provision one private repository per trusted project identity without
+# per-repository human approval. Disabled by default; no live provisioning validated in CI.
+github_repository_provisioning:
+  enabled: false
+  owner: null
+  visibility: private
+  name_prefix: "rf-"
+  maximum_repositories_per_project: 1
+
+# Local project bootstrap from a verified provisioning receipt (M0 Step 11X).
+# Disabled by default; requires a trusted persistent projects_root outside the factory checkout.
+local_project_bootstrap:
+  enabled: false
+  projects_root: null
+  initial_branch: main
+  scaffold: minimal
+
+# Initial baseline publication to a provisioned private GitHub repository (M0 Step 11Y).
+# Standing authorization: when enabled, eligible factory-created projects may publish the
+# verified bootstrap root commit to refs/heads/main without per-project human confirmation.
+# Disabled by default; no live GitHub publication validated in CI.
+repository_baseline_publication:
+  enabled: false
+  remote: origin
+  branch: main
+  authentication_mode: github-gcm
+
+# Self-hosted runner labels and M0 infrastructure capabilities (orchestration not wired yet).
+runners:
+  windows:
+    label: red-factory-windows
+    capabilities:
+      - generic
+      - windows
+
+  macos:
+    label: red-factory-macos
+    capabilities:
+      - generic
+      - macos
+      - ios

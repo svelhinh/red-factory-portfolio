@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/workspace-lease.schema.json",
+  "title": "Workspace lease",
+  "description": "Runtime metadata for exclusive writable workspace ownership by a worker execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lease_id",
+    "execution_id",
+    "worker_instance_id",
+    "workspace_path",
+    "branch",
+    "status"
+  ],
+  "properties": {
+    "lease_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "description": "Orchestration-owned opaque lease identifier."
+    },
+    "execution_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Worker execution this lease is bound to."
+    },
+    "worker_instance_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Worker instance that owns this lease."
+    },
+    "workspace_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Resolved absolute path to the dedicated Git worktree."
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Dedicated Git branch checked out in the worktree."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "released"],
+      "description": "M0 lease lifecycle status."
+    }
+  }
+}

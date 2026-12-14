@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/worker-execution-request.schema.json",
+  "title": "Worker execution request",
+  "description": "Provider-independent unit of work for a worker instance bound to a stable role.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "execution_id",
+    "worker_instance_id",
+    "task_id",
+    "workflow_state",
+    "objective",
+    "required_capabilities",
+    "input_artifacts"
+  ],
+  "properties": {
+    "execution_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Orchestration-owned identifier for this execution attempt."
+    },
+    "worker_instance_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Selected WorkerInstance for this execution."
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Red Factory task identifier (task envelope id)."
+    },
+    "workflow_state": {
+      "type": "string",
+      "enum": [
+        "product",
+        "design",
+        "implementation",
+        "review",
+        "security",
+        "qa",
+        "visual_qa",
+        "human_qa",
+        "release"
+      ],
+      "description": "Workflow stage this execution serves."
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise task-specific instruction for this execution."
+    },
+    "required_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Capabilities needed for this execution; must be allowed by the stable role."
+    },
+    "input_artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact_ref"
+      },
+      "description": "References to context artifacts; bodies are not embedded."
+    }
+  },
+  "$defs": {
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Artifact contract kind (e.g. design, review, product)."
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path or logical reference to the artifact document."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/human-qa-session.schema.json",
+  "title": "Human QA session manifest",
+  "description": "Immutable binding and lifecycle metadata for one operator QA session (Step 11BV).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "qa_session_id",
+    "human_qa_status",
+    "artifact_storage_id",
+    "review_subject_id",
+    "planning_id",
+    "target_repository_identity",
+    "baseline_revision",
+    "patch_sha256",
+    "prepared_at",
+    "qa_plan_schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "human_qa_session.v1"
+    },
+    "qa_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "human_qa_status": {
+      "type": "string",
+      "enum": [
+        "ready_for_human_qa",
+        "in_progress",
+        "passed",
+        "failed",
+        "blocked"
+      ]
+    },
+    "artifact_storage_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "review_subject_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "planning_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_repository_identity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseline_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "patch_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "trusted_project_key": {
+      "type": ["string", "null"]
+    },
+    "target_repository_root": {
+      "type": ["string", "null"],
+      "description": "Local path used when materializing the workspace (informational)."
+    },
+    "prepared_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "finalized_at": {
+      "type": ["string", "null"]
+    },
+    "qa_plan_schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_materialized": {
+      "type": "boolean"
+    },
+    "workspace_path": {
+      "type": ["string", "null"]
+    },
+    "approval_evidence_policy": {
+      "type": "string",
+      "const": "formal_approval_evidence.v1",
+      "description": "When present, required PASS scenarios must carry verifiable approval evidence (fail-closed for unsupported claims)."
+    }
+  }
+}

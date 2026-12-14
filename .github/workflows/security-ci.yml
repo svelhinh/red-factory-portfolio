@@ -1,0 +1,59 @@
+# Security CI intentionally has no path filter because secrets can be committed in any
+# tracked file. Category-specific selective scanning may be introduced later without
+# weakening repository-wide secret detection.
+name: Security CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-gate:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on:
+      - self-hosted
+      - Windows
+      - X64
+      - red-factory-windows
+    timeout-minutes: 10
+    env:
+      FACTORY_PYTHON: 'C:\Program Files\Python312\python.exe'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify Python 3.12
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" --version
+          "%FACTORY_PYTHON%" -c "import sys; v=sys.version_info; assert v.major == 3 and v.minor == 12, f'need Python 3.12, got {sys.version}'"
+
+      - name: Install factory dependencies
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" -m pip install -r .factory/requirements.txt
+
+      - name: Security tools preflight
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" .factory\scripts\factory.py security-tools-status
+
+      - name: Security scan
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" .factory\scripts\factory.py security-scan

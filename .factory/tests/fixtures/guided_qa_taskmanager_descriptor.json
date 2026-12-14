@@ -1,0 +1,2065 @@
+{
+  "schema_version": "guided_qa_action_descriptor.v1",
+  "profile": "python_stdlib_v1",
+  "artifact_binding": {
+    "artifact_storage_id": "714287c1a55ecd42633f66902c12544c38225ca93ca4259efa6ebbc66ce877fb",
+    "patch_sha256": "2724aa923a697aae335525b50cb273a960ee22ada5778e5770c5c5c919bd6c8f"
+  },
+  "allowlist": {
+    "import_module": "tasks",
+    "class_name": "TaskStore",
+    "methods": [
+      "add_task",
+      "complete_task",
+      "reactivate_task",
+      "delete_task",
+      "list_tasks"
+    ]
+  },
+  "operator_actions": [
+    {
+      "action_id": "add_task",
+      "method": "add_task",
+      "label_fr": "Ajouter une tâche",
+      "arguments": [
+        {
+          "arg_id": "title",
+          "type": "string",
+          "prompt_fr": "Titre de la tâche : "
+        }
+      ]
+    },
+    {
+      "action_id": "list_all",
+      "method": "list_tasks",
+      "label_fr": "Lister toutes les tâches",
+      "arguments": [
+        {
+          "arg_id": "status",
+          "type": "optional_status_filter",
+          "prompt_fr": "Filtre (Entrée = toutes, active, completed) : "
+        }
+      ]
+    },
+    {
+      "action_id": "complete_task",
+      "method": "complete_task",
+      "label_fr": "Marquer une tâche comme terminée",
+      "arguments": [
+        {
+          "arg_id": "task_id",
+          "type": "task_id",
+          "prompt_fr": "ID de la tâche : "
+        }
+      ]
+    },
+    {
+      "action_id": "reactivate_task",
+      "method": "reactivate_task",
+      "label_fr": "Réactiver une tâche",
+      "arguments": [
+        {
+          "arg_id": "task_id",
+          "type": "task_id",
+          "prompt_fr": "ID de la tâche : "
+        }
+      ]
+    },
+    {
+      "action_id": "delete_task",
+      "method": "delete_task",
+      "label_fr": "Supprimer une tâche",
+      "arguments": [
+        {
+          "arg_id": "task_id",
+          "type": "task_id",
+          "prompt_fr": "ID de la tâche : "
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "QA-TASKS-01",
+      "launcher_support": "guided",
+      "title_fr": "Démarrage : import TaskStore depuis la racine du projet",
+      "expected_result_fr": "TaskStore s'instancie sans erreur ; le module tasks est importable.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "import",
+          "label_fr": "Importer et instancier TaskStore",
+          "operation": {
+            "type": "verify_import"
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        }
+      ],
+      "instructions_fr": "Dans un terminal, se placer à la racine du workspace où se trouvent tasks.py et le dossier tests/. Lancer `python` (REPL). Exécuter : `from tasks import TaskStore` puis `store = TaskStore()`. Vérifier qu’aucune exception n’apparaît.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Vérifiez que le magasin de tâches démarre sans erreur (instance vide).",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Aucune tâche listée ; pas de message d'erreur.",
+            "verify_fr": "La liste affiche « (aucune tâche) » ou équivalent.",
+            "continue_fr": "Passez à l'étape suivante si l'affichage est correct.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Ajoutez une première tâche pour confirmer que le module répond.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Test import",
+                "suggested_value": "Test import"
+              }
+            ],
+            "expected_observation_fr": "Un identifiant (ex. « 1 ») s'affiche, sans exception.",
+            "verify_fr": "Notez l'ID affiché dans « Valeur de retour observée ».",
+            "continue_fr": "Continuez si un ID a été retourné sans erreur.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-02",
+      "launcher_support": "guided",
+      "title_fr": "add_task rejette titre vide et espaces seuls",
+      "expected_result_fr": "Chaque appel lève ValueError ; aucune tâche n'est ajoutée.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "empty",
+          "label_fr": "add_task('')",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": ""
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "ValueError",
+            "message_contains": "empty"
+          }
+        },
+        {
+          "step_id": "spaces",
+          "label_fr": "add_task whitespace",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "   \t\n  "
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "ValueError"
+          }
+        },
+        {
+          "step_id": "still-empty",
+          "label_fr": "list_tasks reste vide",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "null_status_filter"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": []
+          }
+        }
+      ],
+      "instructions_fr": "Dans le REPL avec une instance TaskStore fraîche : appeler `store.add_task(\"\")` puis, après reset ou nouvelle instance, `store.add_task(\"   \\t\\n  \")`.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Tentez d'ajouter une tâche avec un titre vide.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "(laissez vide — appuyez Entrée)",
+                "suggested_value": ""
+              }
+            ],
+            "expected_observation_fr": "ValueError — le titre ne doit pas être vide.",
+            "verify_fr": "Le détail technique mentionne « empty » ou « whitespace ».",
+            "continue_fr": "Passez à l'étape suivante si l'erreur est bien apparue.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Tentez d'ajouter une tâche avec uniquement des espaces.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "espaces seuls",
+                "suggested_value": "   "
+              }
+            ],
+            "expected_observation_fr": "ValueError — titre refusé.",
+            "verify_fr": "Même type d'erreur qu'à l'étape 1.",
+            "continue_fr": "Continuez vers la vérification de la liste.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Affichez l'état du magasin.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Aucune tâche n'a été ajoutée.",
+            "verify_fr": "Liste vide après les deux refus.",
+            "continue_fr": "Enregistrez votre verdict si le comportement correspond.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-03",
+      "launcher_support": "guided",
+      "title_fr": "add_task crée une tâche active et retourne un id",
+      "expected_result_fr": "tid non vide ; list_tasks contient la tâche active.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "add",
+          "label_fr": "Ajouter « Acheter du lait »",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Acheter du lait"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "tid"
+          }
+        },
+        {
+          "step_id": "list",
+          "label_fr": "Lister les tâches",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "null_status_filter"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "tid",
+                "title": "Acheter du lait",
+                "status": "active"
+              }
+            ]
+          }
+        }
+      ],
+      "instructions_fr": "Instance neuve : `tid = store.add_task(\"Acheter du lait\")` puis `store.list_tasks()`.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Ajoutez une tâche avec un titre valide.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Acheter du lait",
+                "suggested_value": "Acheter du lait"
+              }
+            ],
+            "expected_observation_fr": "Un identifiant non vide est retourné, sans erreur.",
+            "verify_fr": "Notez l'ID affiché (souvent « 1 » sur magasin neuf).",
+            "continue_fr": "Passez à l'affichage de l'état.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Affichez l'état actuel des tâches.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Une tâche « Acheter du lait » avec statut actif.",
+            "verify_fr": "Le titre et le statut « actif » apparaissent dans la liste.",
+            "continue_fr": "Comparez au plan QA puis enregistrez PASS / FAIL / BLOCKED.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-04",
+      "launcher_support": "guided",
+      "title_fr": "complete_task et filtre completed",
+      "expected_result_fr": "Tâche dans completed, absente de active ; complete_task idempotent.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "add",
+          "label_fr": "Créer une tâche",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Tâche A"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "tid"
+          }
+        },
+        {
+          "step_id": "complete",
+          "label_fr": "complete_task",
+          "operation": {
+            "type": "call",
+            "method": "complete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "tid"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "complete-again",
+          "label_fr": "complete_task une seconde fois (idempotence)",
+          "operation": {
+            "type": "call",
+            "method": "complete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "tid"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "completed",
+          "label_fr": "Filtre completed",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "status_filter",
+                "value": "completed"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "tid",
+                "title": "Tâche A",
+                "status": "completed"
+              }
+            ]
+          }
+        },
+        {
+          "step_id": "active",
+          "label_fr": "Filtre active vide",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "status_filter",
+                "value": "active"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": []
+          }
+        }
+      ],
+      "instructions_fr": "Créer une tâche, noter son id, appeler `store.complete_task(tid)`, puis `store.list_tasks(status=\"completed\")` et `store.list_tasks(status=\"active\")`.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Créez une tâche à terminer ensuite.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Tâche A",
+                "suggested_value": "Tâche A"
+              }
+            ],
+            "expected_observation_fr": "ID retourné (ex. « 1 »).",
+            "verify_fr": "Retenez cet ID pour les étapes suivantes.",
+            "continue_fr": "Étape suivante : marquer terminée.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Marquez cette tâche comme terminée (utilisez l'ID de l'étape 1).",
+            "select_action_id": "complete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès sans exception.",
+            "verify_fr": "Aucun message d'erreur.",
+            "continue_fr": "Listez les tâches terminées.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Listez uniquement les tâches terminées.",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "completed",
+                "suggested_value": "completed"
+              }
+            ],
+            "expected_observation_fr": "La tâche « Tâche A » apparaît en terminé.",
+            "verify_fr": "Statut « terminé » / completed visible.",
+            "continue_fr": "Vérifiez le filtre actif.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "4",
+            "do_fr": "Listez uniquement les tâches actives.",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "active",
+                "suggested_value": "active"
+              }
+            ],
+            "expected_observation_fr": "Liste vide (la tâche n'est plus active).",
+            "verify_fr": "Aucune tâche active affichée.",
+            "continue_fr": "Optionnel : répétez complete_task avec le même ID (idempotence).",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "5",
+            "do_fr": "Re-marquez la même tâche comme terminée (test d'idempotence).",
+            "select_action_id": "complete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès sans erreur (déjà terminée).",
+            "verify_fr": "Pas de KeyError ni ValueError.",
+            "continue_fr": "Enregistrez le verdict.",
+            "counts_toward_pass": false
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-05",
+      "launcher_support": "guided",
+      "title_fr": "reactivate_task remet une tâche en active",
+      "expected_result_fr": "Tâche active à nouveau ; reactivate_task idempotent.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "add",
+          "label_fr": "Créer et terminer",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Tâche B"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "tid"
+          }
+        },
+        {
+          "step_id": "complete",
+          "label_fr": "complete_task",
+          "operation": {
+            "type": "call",
+            "method": "complete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "tid"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "reactivate",
+          "label_fr": "reactivate_task",
+          "operation": {
+            "type": "call",
+            "method": "reactivate_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "tid"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "reactivate-again",
+          "label_fr": "reactivate_task une seconde fois",
+          "operation": {
+            "type": "call",
+            "method": "reactivate_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "tid"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "active",
+          "label_fr": "Filtre active",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "status_filter",
+                "value": "active"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "tid",
+                "title": "Tâche B",
+                "status": "active"
+              }
+            ]
+          }
+        },
+        {
+          "step_id": "completed",
+          "label_fr": "Filtre completed vide",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "status_filter",
+                "value": "completed"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": []
+          }
+        }
+      ],
+      "instructions_fr": "Après complete_task sur une tâche, appeler `store.reactivate_task(tid)` puis lister active et completed.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Créez une tâche.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Tâche B",
+                "suggested_value": "Tâche B"
+              }
+            ],
+            "expected_observation_fr": "ID retourné.",
+            "verify_fr": "Notez l'ID (souvent « 1 »).",
+            "continue_fr": "Terminez-la.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Marquez-la terminée.",
+            "select_action_id": "complete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès.",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Réactivez-la.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Réactivez la tâche (statut actif).",
+            "select_action_id": "reactivate_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès sans exception.",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Vérifiez le filtre actif.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "4",
+            "do_fr": "Listez les tâches actives.",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "active",
+                "suggested_value": "active"
+              }
+            ],
+            "expected_observation_fr": "« Tâche B » en actif.",
+            "verify_fr": "Présente dans la liste active.",
+            "continue_fr": "Vérifiez le filtre terminé.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "5",
+            "do_fr": "Listez les tâches terminées.",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "completed",
+                "suggested_value": "completed"
+              }
+            ],
+            "expected_observation_fr": "Liste vide.",
+            "verify_fr": "La tâche n'est plus terminée.",
+            "continue_fr": "Réactivez une seconde fois (idempotence).",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "6",
+            "do_fr": "Réactivez encore la même tâche.",
+            "select_action_id": "reactivate_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès (déjà active).",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Verdict.",
+            "counts_toward_pass": false
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-06",
+      "launcher_support": "guided",
+      "title_fr": "delete_task retire la tâche des listes",
+      "expected_result_fr": "list_tasks vide ; second delete lève KeyError.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "add",
+          "label_fr": "Créer",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "À supprimer"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "tid"
+          }
+        },
+        {
+          "step_id": "del",
+          "label_fr": "delete_task",
+          "operation": {
+            "type": "call",
+            "method": "delete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "tid"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "list",
+          "label_fr": "list_tasks vide",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "null_status_filter"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": []
+          }
+        },
+        {
+          "step_id": "del-again",
+          "label_fr": "delete_task id inconnu",
+          "operation": {
+            "type": "call",
+            "method": "delete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "tid"
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "KeyError",
+            "message_contains": "unknown"
+          }
+        }
+      ],
+      "instructions_fr": "Créer une tâche, `store.delete_task(tid)`, puis `store.list_tasks()`.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Créez une tâche à supprimer.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "À supprimer",
+                "suggested_value": "À supprimer"
+              }
+            ],
+            "expected_observation_fr": "ID retourné.",
+            "verify_fr": "Notez l'ID.",
+            "continue_fr": "Supprimez-la.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Supprimez la tâche avec son ID.",
+            "select_action_id": "delete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès sans exception.",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Vérifiez la liste.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Affichez toutes les tâches.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Magasin vide.",
+            "verify_fr": "Aucune tâche.",
+            "continue_fr": "Supprimez à nouveau le même ID.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "4",
+            "do_fr": "Tentez de supprimer le même ID une seconde fois.",
+            "select_action_id": "delete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "KeyError — identifiant inconnu.",
+            "verify_fr": "Message mentionnant « unknown ».",
+            "continue_fr": "Verdict.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-07",
+      "launcher_support": "guided",
+      "title_fr": "Erreurs KeyError pour ids inconnus",
+      "expected_result_fr": "Chaque opération lève KeyError.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "complete",
+          "label_fr": "complete_task('999')",
+          "operation": {
+            "type": "call",
+            "method": "complete_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "999"
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "KeyError"
+          }
+        },
+        {
+          "step_id": "reactivate",
+          "label_fr": "reactivate_task('missing')",
+          "operation": {
+            "type": "call",
+            "method": "reactivate_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "missing"
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "KeyError"
+          }
+        },
+        {
+          "step_id": "delete",
+          "label_fr": "delete_task('0')",
+          "operation": {
+            "type": "call",
+            "method": "delete_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "0"
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "KeyError"
+          }
+        }
+      ],
+      "instructions_fr": "Instance neuve : tenter `store.complete_task(\"999\")`, `store.reactivate_task(\"missing\")`, `store.delete_task(\"0\")` (une opération à la fois, nouvelle instance ou ids garantis absents).",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Sur magasin vide, tentez de terminer un ID inexistant.",
+            "select_action_id": "complete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "999",
+                "suggested_value": "999"
+              }
+            ],
+            "expected_observation_fr": "KeyError.",
+            "verify_fr": "Identifiant inconnu.",
+            "continue_fr": "Étape suivante.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Tentez de réactiver un ID inexistant.",
+            "select_action_id": "reactivate_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "missing",
+                "suggested_value": "missing"
+              }
+            ],
+            "expected_observation_fr": "KeyError.",
+            "verify_fr": "Même type d'erreur.",
+            "continue_fr": "Dernière opération.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Tentez de supprimer un ID inexistant.",
+            "select_action_id": "delete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "0",
+                "suggested_value": "0"
+              }
+            ],
+            "expected_observation_fr": "KeyError.",
+            "verify_fr": "Erreur claire sur l'ID.",
+            "continue_fr": "Verdict.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-08",
+      "launcher_support": "guided",
+      "title_fr": "list_tasks sans filtre et ordre de création",
+      "expected_result_fr": "First puis Third dans l'ordre.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "f",
+          "label_fr": "Ajouter First",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "First"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "id_f"
+          }
+        },
+        {
+          "step_id": "s",
+          "label_fr": "Ajouter Second",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Second"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "id_s"
+          }
+        },
+        {
+          "step_id": "cf",
+          "label_fr": "Compléter First",
+          "operation": {
+            "type": "call",
+            "method": "complete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "id_f"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "t",
+          "label_fr": "Ajouter Third",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Third"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "id_t"
+          }
+        },
+        {
+          "step_id": "ds",
+          "label_fr": "Supprimer Second",
+          "operation": {
+            "type": "call",
+            "method": "delete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "id_s"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "list",
+          "label_fr": "list_tasks ordre",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "null_status_filter"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "id_f",
+                "title": "First",
+                "status": "completed"
+              },
+              {
+                "id_binding": "id_t",
+                "title": "Third",
+                "status": "active"
+              }
+            ]
+          }
+        }
+      ],
+      "instructions_fr": "Instance neuve : ajouter « First », « Second », compléter First, ajouter « Third », supprimer Second, puis `store.list_tasks()` et noter ids et titles.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Ajoutez la tâche « First ».",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "First",
+                "suggested_value": "First"
+              }
+            ],
+            "expected_observation_fr": "ID « 1 ».",
+            "verify_fr": "Retour « 1 ».",
+            "continue_fr": "Ajoutez « Second ».",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Ajoutez « Second ».",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Second",
+                "suggested_value": "Second"
+              }
+            ],
+            "expected_observation_fr": "ID « 2 ».",
+            "verify_fr": "Retour « 2 ».",
+            "continue_fr": "Terminez First (ID 1).",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Marquez la tâche 1 comme terminée.",
+            "select_action_id": "complete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès.",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Ajoutez « Third ».",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "4",
+            "do_fr": "Ajoutez « Third ».",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Third",
+                "suggested_value": "Third"
+              }
+            ],
+            "expected_observation_fr": "ID « 3 ».",
+            "verify_fr": "Retour « 3 ».",
+            "continue_fr": "Supprimez Second (ID 2).",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "5",
+            "do_fr": "Supprimez la tâche ID 2.",
+            "select_action_id": "delete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "2",
+                "suggested_value": "2"
+              }
+            ],
+            "expected_observation_fr": "Succès.",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Affichez l'ordre final.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "6",
+            "do_fr": "Affichez toutes les tâches restantes.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Ordre : First (terminée) puis Third (active).",
+            "verify_fr": "Deux tâches, IDs 1 et 3, dans cet ordre.",
+            "continue_fr": "Verdict.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-09",
+      "launcher_support": "guided",
+      "title_fr": "Filtres active et completed sur plusieurs tâches",
+      "expected_result_fr": "Deux actives, une completed.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "a1",
+          "label_fr": "Active one",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Active one"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "id1"
+          }
+        },
+        {
+          "step_id": "a2",
+          "label_fr": "Will complete",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Will complete"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "id2"
+          }
+        },
+        {
+          "step_id": "c2",
+          "label_fr": "Compléter id2",
+          "operation": {
+            "type": "call",
+            "method": "complete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "id2"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "a3",
+          "label_fr": "Another active",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Another active"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "id3"
+          }
+        },
+        {
+          "step_id": "all",
+          "label_fr": "list_tasks()",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "null_status_filter"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "id1",
+                "title": "Active one",
+                "status": "active"
+              },
+              {
+                "id_binding": "id2",
+                "title": "Will complete",
+                "status": "completed"
+              },
+              {
+                "id_binding": "id3",
+                "title": "Another active",
+                "status": "active"
+              }
+            ]
+          }
+        },
+        {
+          "step_id": "act",
+          "label_fr": "Filtre active",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "status_filter",
+                "value": "active"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "id1",
+                "title": "Active one",
+                "status": "active"
+              },
+              {
+                "id_binding": "id3",
+                "title": "Another active",
+                "status": "active"
+              }
+            ]
+          }
+        },
+        {
+          "step_id": "done",
+          "label_fr": "Filtre completed",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "status_filter",
+                "value": "completed"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "id2",
+                "title": "Will complete",
+                "status": "completed"
+              }
+            ]
+          }
+        }
+      ],
+      "instructions_fr": "Créer « Active one », « Will complete » (puis la compléter), « Another active » ; appeler list_tasks(), list_tasks(status=\"active\"), list_tasks(status=\"completed\").",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Ajoutez « Active one ».",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Active one",
+                "suggested_value": "Active one"
+              }
+            ],
+            "expected_observation_fr": "ID 1.",
+            "verify_fr": "Notez les IDs au fil des ajouts.",
+            "continue_fr": "Suite.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Ajoutez « Will complete ».",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Will complete",
+                "suggested_value": "Will complete"
+              }
+            ],
+            "expected_observation_fr": "ID 2.",
+            "verify_fr": "Retour « 2 ».",
+            "continue_fr": "Terminez l'ID 2.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Terminez la tâche ID 2.",
+            "select_action_id": "complete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "2",
+                "suggested_value": "2"
+              }
+            ],
+            "expected_observation_fr": "Succès.",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Ajoutez la troisième tâche active.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "4",
+            "do_fr": "Ajoutez « Another active ».",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Another active",
+                "suggested_value": "Another active"
+              }
+            ],
+            "expected_observation_fr": "ID 3.",
+            "verify_fr": "Trois tâches au total.",
+            "continue_fr": "Filtres.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "5",
+            "do_fr": "Listez toutes les tâches (Entrée vide au filtre).",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "toutes (Entrée vide)",
+                "suggested_value": ""
+              }
+            ],
+            "expected_observation_fr": "Trois tâches avec statuts corrects.",
+            "verify_fr": "1 active, 2 completed, 3 active.",
+            "continue_fr": "Filtre actif.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "6",
+            "do_fr": "Filtre active : deux tâches.",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "active",
+                "suggested_value": "active"
+              }
+            ],
+            "expected_observation_fr": "« Active one » et « Another active ».",
+            "verify_fr": "Deux lignes actives.",
+            "continue_fr": "Filtre terminé.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "7",
+            "do_fr": "Filtre completed : une tâche.",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "completed",
+                "suggested_value": "completed"
+              }
+            ],
+            "expected_observation_fr": "« Will complete » seule.",
+            "verify_fr": "Une seule tâche terminée.",
+            "continue_fr": "Verdict.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-10",
+      "launcher_support": "guided",
+      "title_fr": "Filtre de statut invalide",
+      "expected_result_fr": "ValueError pour filtres invalides.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "seed",
+          "label_fr": "Créer une tâche",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Seed"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "tid"
+          }
+        },
+        {
+          "step_id": "bad1",
+          "label_fr": "list_tasks(status='pending')",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "pending"
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "ValueError",
+            "message_contains": "invalid"
+          }
+        },
+        {
+          "step_id": "bad2",
+          "label_fr": "list_tasks(status='')",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": ""
+              }
+            ]
+          },
+          "expect": {
+            "type": "raises",
+            "exception": "ValueError"
+          }
+        }
+      ],
+      "instructions_fr": "Au moins une tâche en magasin : `store.list_tasks(status=\"pending\")` puis `store.list_tasks(status=\"\")`.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Créez une tâche pour tester les filtres.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Seed",
+                "suggested_value": "Seed"
+              }
+            ],
+            "expected_observation_fr": "Tâche créée.",
+            "verify_fr": "ID retourné.",
+            "continue_fr": "Filtre invalide pending.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Listez avec un filtre invalide « pending ».",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "pending",
+                "suggested_value": "pending"
+              }
+            ],
+            "expected_observation_fr": "ValueError — filtre invalide.",
+            "verify_fr": "Message « invalid status filter ».",
+            "continue_fr": "Filtre vide invalide.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Listez avec un filtre vide (chaîne vide).",
+            "select_action_id": "list_all",
+            "inputs": [
+              {
+                "arg_id": "status",
+                "example_fr": "chaîne vide",
+                "suggested_value": ""
+              }
+            ],
+            "expected_observation_fr": "ValueError.",
+            "verify_fr": "Erreur de filtre.",
+            "continue_fr": "Verdict.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-11",
+      "launcher_support": "guided",
+      "title_fr": "Unicité des ids et non-réutilisation après suppression",
+      "expected_result_fr": "Ids 1,2,3 ; pas de réutilisation de 1.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "t1",
+          "label_fr": "First",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "First"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "string_equals",
+            "equals": "1",
+            "bind": "id1"
+          }
+        },
+        {
+          "step_id": "t2",
+          "label_fr": "Second",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Second"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "string_equals",
+            "equals": "2",
+            "bind": "id2"
+          }
+        },
+        {
+          "step_id": "d1",
+          "label_fr": "Supprimer First",
+          "operation": {
+            "type": "call",
+            "method": "delete_task",
+            "arguments": [
+              {
+                "type": "binding_ref",
+                "name": "id1"
+              }
+            ]
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "t3",
+          "label_fr": "Third",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Third"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "string_equals",
+            "equals": "3",
+            "bind": "id3"
+          }
+        },
+        {
+          "step_id": "list",
+          "label_fr": "list_tasks",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "null_status_filter"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_literal": "2",
+                "title": "Second",
+                "status": "active"
+              },
+              {
+                "id_binding": "id3",
+                "title": "Third",
+                "status": "active"
+              }
+            ]
+          }
+        }
+      ],
+      "instructions_fr": "Ajouter « First », « Second », supprimer id de First, ajouter « Third » ; comparer les ids retournés et list_tasks().",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Au début du scénario, acceptez la réinitialisation pour repartir d'un magasin vide.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Ajoutez « First » — attendez ID 1.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "First",
+                "suggested_value": "First"
+              }
+            ],
+            "expected_observation_fr": "Retour « 1 ».",
+            "verify_fr": "ID exact 1.",
+            "continue_fr": "Ajoutez Second.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Ajoutez « Second » — attendez ID 2.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Second",
+                "suggested_value": "Second"
+              }
+            ],
+            "expected_observation_fr": "Retour « 2 ».",
+            "verify_fr": "ID exact 2.",
+            "continue_fr": "Supprimez First.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Supprimez la tâche ID 1.",
+            "select_action_id": "delete_task",
+            "inputs": [
+              {
+                "arg_id": "task_id",
+                "example_fr": "1",
+                "suggested_value": "1"
+              }
+            ],
+            "expected_observation_fr": "Succès.",
+            "verify_fr": "Pas d'erreur.",
+            "continue_fr": "Ajoutez Third.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "4",
+            "do_fr": "Ajoutez « Third » — l'ID doit être 3, pas 1.",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Third",
+                "suggested_value": "Third"
+              }
+            ],
+            "expected_observation_fr": "Retour « 3 » (pas de réutilisation de 1).",
+            "verify_fr": "Valeur de retour « 3 ».",
+            "continue_fr": "Liste finale.",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "5",
+            "do_fr": "Affichez toutes les tâches.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Second (2) et Third (3) seulement.",
+            "verify_fr": "Pas de tâche ID 1.",
+            "continue_fr": "Verdict.",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-12",
+      "launcher_support": "guided",
+      "title_fr": "list_tasks ne mute pas le magasin interne",
+      "expected_result_fr": "before et after identiques après mutation de la copie.",
+      "prepare": [
+        {
+          "type": "reset_store"
+        }
+      ],
+      "steps": [
+        {
+          "step_id": "add",
+          "label_fr": "Ajouter Original",
+          "operation": {
+            "type": "call",
+            "method": "add_task",
+            "arguments": [
+              {
+                "type": "literal_string",
+                "value": "Original"
+              }
+            ]
+          },
+          "expect": {
+            "type": "returns",
+            "return_kind": "non_empty_string",
+            "bind": "tid"
+          }
+        },
+        {
+          "step_id": "cap-a",
+          "label_fr": "Capturer before",
+          "operation": {
+            "type": "capture_list_tasks",
+            "binding": "before"
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "cap-r",
+          "label_fr": "Capturer returned",
+          "operation": {
+            "type": "capture_list_tasks",
+            "binding": "returned"
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "mut",
+          "label_fr": "Muter returned[0] title",
+          "operation": {
+            "type": "mutate_captured_task_field",
+            "binding": "returned",
+            "index": 0,
+            "field": "title",
+            "value": "Hacked"
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "mut2",
+          "label_fr": "Muter returned[0] status",
+          "operation": {
+            "type": "mutate_captured_task_field",
+            "binding": "returned",
+            "index": 0,
+            "field": "status",
+            "value": "completed"
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "cap-b",
+          "label_fr": "Capturer after",
+          "operation": {
+            "type": "capture_list_tasks",
+            "binding": "after"
+          },
+          "expect": {
+            "type": "no_exception"
+          }
+        },
+        {
+          "step_id": "eq",
+          "label_fr": "before == after",
+          "operation": {
+            "type": "verify_import"
+          },
+          "expect": {
+            "type": "lists_equal",
+            "binding_a": "before",
+            "binding_b": "after"
+          }
+        },
+        {
+          "step_id": "still",
+          "label_fr": "Titre inchangé",
+          "operation": {
+            "type": "call",
+            "method": "list_tasks",
+            "arguments": [
+              {
+                "type": "null_status_filter"
+              }
+            ]
+          },
+          "expect": {
+            "type": "task_list",
+            "tasks": [
+              {
+                "id_binding": "tid",
+                "title": "Original",
+                "status": "active"
+              }
+            ]
+          }
+        }
+      ],
+      "instructions_fr": "Ajouter « Original », `before = store.list_tasks()`, `returned = store.list_tasks()`, modifier `returned[0][\"title\"]` et `returned[0][\"status\"]`, puis `after = store.list_tasks()`.",
+      "operator_walkthrough": {
+        "reset_at_start": true,
+        "reset_instruction_fr": "Réinitialisez le magasin. Ce scénario vérifie la stabilité des lectures ; la mutation d'une copie retournée est couverte par les tests unitaires du plan.",
+        "steps": [
+          {
+            "step_id": "1",
+            "do_fr": "Ajoutez « Original ».",
+            "select_action_id": "add_task",
+            "inputs": [
+              {
+                "arg_id": "title",
+                "example_fr": "Original",
+                "suggested_value": "Original"
+              }
+            ],
+            "expected_observation_fr": "ID retourné.",
+            "verify_fr": "Notez l'ID.",
+            "continue_fr": "Affichez l'état (première lecture).",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "2",
+            "do_fr": "Affichez l'état — mémorisez le titre et le statut.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "« Original », statut actif.",
+            "verify_fr": "Copiez mentalement ou notez l'affichage.",
+            "continue_fr": "Ré-affichez après avoir utilisé l'application (pas de mutation manuelle possible ici : refaites un list via menu si besoin).",
+            "counts_toward_pass": true
+          },
+          {
+            "step_id": "3",
+            "do_fr": "Affichez l'état une seconde fois pour confirmer qu'il n'a pas changé.",
+            "select_action_id": "observe_state",
+            "expected_observation_fr": "Identique à l'étape 2 — titre « Original », actif.",
+            "verify_fr": "list_tasks ne modifie pas le magasin interne.",
+            "continue_fr": "Verdict (la mutation de copie REPL n'est pas simulée ici ; le plan unitaire couvre ce détail).",
+            "counts_toward_pass": true
+          }
+        ],
+        "verdict_instruction_fr": "Comparez ce que vous avez réellement observé au « résultat attendu » du scénario dans le plan QA. Enregistrez PASS seulement si tout correspond ; sinon FAIL ou BLOCKED."
+      }
+    },
+    {
+      "scenario_id": "QA-TASKS-13",
+      "launcher_support": "unsupported",
+      "title_fr": "Exécution des tests unitaires fournis",
+      "expected_result_fr": "Suite unittest OK ou échecs explicites.",
+      "unsupported_reason_fr": "Le lanceur guidé V1 n'exécute pas de sous-processus (python -m unittest). Utiliser la commande du plan QA puis enregistrer le verdict via feature-qa record.",
+      "instructions_fr": "À la racine du projet, exécuter `python -m unittest tests.test_tasks` ou `python -m unittest discover -s tests -p test_tasks.py`. Observer la sortie console."
+    }
+  ]
+}

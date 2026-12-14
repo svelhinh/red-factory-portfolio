@@ -1,0 +1,26 @@
+{
+  "schema_version": "qa_plan.v1",
+  "planning_id": "test.synthetic.counter.v1",
+  "acceptance_criteria": [
+    "CounterStore expose increment() et read() sans argument."
+  ],
+  "coverage_note": null,
+  "scenarios": [
+    {
+      "scenario_id": "SYN-01",
+      "title_fr": "Incrément synthétique",
+      "instructions_fr": "Instance neuve : appeler increment() puis read().",
+      "expected_result_fr": "read() vaut 1 après increment().",
+      "required": true
+    }
+  ],
+  "execution_environment": {
+    "profile": "python_stdlib",
+    "adapter_id": "python_stdlib_v1",
+    "launch_instructions_fr": [
+      "Se placer à la racine du workspace contenant counter_store.py."
+    ],
+    "interactive_launcher_status": "pending_qa_agent_integration",
+    "workspace_entry_hints": ["counter_store.py"]
+  }
+}

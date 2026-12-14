@@ -1,0 +1,84 @@
+# Factory unittest tier manifest (Step 11CC).
+# Every discovered test_*.py module under .factory/tests must appear in exactly one tier.
+# Everyday CI runs tier_a + tier_b. Full regression runs tier_c (all modules).
+
+tier_a:
+  - test_architecture
+  - test_ci
+  - test_cursor_sdk_async_transport
+  - test_cursor_sdk_execution
+  - test_cursor_sdk_local
+  - test_cursor_sdk_qa_kit_structured_submit
+  - test_cursor_sdk_planner
+  - test_cursor_sdk_store
+  - test_cursor_sdk_worker_runner
+  - test_design
+  - test_design_execution
+  - test_execution_backend
+  - test_execution_permissions
+  - test_execution_prompt
+  - test_execution_target
+  - test_factory_config_isolation
+  - test_factory_test_tiers
+  - test_clean_checkout_contract
+  - test_factory_regression_ci
+  - test_fanout_writable_probe
+  - test_git
+  - test_github
+  - test_macos_ci
+  - test_scanners
+  - test_schemas
+  - test_qa_kit_descriptor_proposal
+  - test_sdk_writable_probe
+  - test_security
+  - test_security_ci
+  - test_security_scan_execution
+  - test_worker_execution
+  - test_worker_execution_dispatcher
+  - test_worker_execution_fanout
+  - test_worker_execution_plan_admission
+  - test_worker_execution_plan_scheduler
+  - test_worker_execution_planner
+  - test_workflow
+
+tier_b:
+  - test_dependency_ancestry
+  - test_dependency_workspace_materializer
+  - test_feature_human_qa
+  - test_qa_technical_execution_journal
+  - test_feature_integration
+  - test_feature_patch_integrity
+  - test_feature_review
+  - test_feature_run
+  - test_feature_run_execution_profile
+  - test_feature_run_new_project
+  - test_feature_run_probe_diagnostics
+  - test_feature_run_real_probe
+  - test_new_project
+  - test_planner_real_probe
+  - test_publication_credential_isolation
+  - test_qa_plan_preparation
+  - test_qa_plan_guided_baseline
+  - test_qa_kit_intent
+  - test_qa_kit_generation
+  - test_qa_kit_incremental_generation
+  - test_qa_kit_taskmanager_scenario_completeness
+  - test_guided_qa_launcher
+  - test_guided_qa_web
+  - test_guided_qa_cockpit_ux_polish
+  - test_qa_operator_guide
+  - test_repository_baseline_publication
+  - test_repository_bootstrap
+  - test_repository_provisioning
+  - test_repository_provisioning_gh_subprocess
+  - test_workspace_delta
+  - test_workspace_lease
+  - test_workspace_lease_path_containment
+
+tier_c_regression:
+  - test_feature_branch
+  - test_feature_delivery
+  - test_feature_lifecycle_e2e
+  - test_feature_publication
+  - test_feature_recovery
+  - test_feature_run_e2e_simulation

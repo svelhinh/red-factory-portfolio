@@ -1,0 +1,50 @@
+{
+  "schema_version": "guided_qa_action_descriptor.v1",
+  "profile": "python_stdlib_v1",
+  "artifact_binding": {
+    "artifact_storage_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "patch_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "allowlist": {
+    "import_module": "counter_store",
+    "class_name": "CounterStore",
+    "methods": ["increment", "read"]
+  },
+  "operator_actions": [
+    {
+      "action_id": "increment",
+      "method": "increment",
+      "label_fr": "Incrémenter",
+      "arguments": []
+    },
+    {
+      "action_id": "read",
+      "method": "read",
+      "label_fr": "Lire la valeur",
+      "arguments": []
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "SYN-01",
+      "launcher_support": "guided",
+      "title_fr": "Incrément synthétique",
+      "expected_result_fr": "read() vaut 1 après increment().",
+      "prepare": [{ "type": "reset_store" }],
+      "steps": [
+        {
+          "step_id": "inc",
+          "label_fr": "increment()",
+          "operation": { "type": "call", "method": "increment", "arguments": [] },
+          "expect": { "type": "returns", "return_kind": "string_equals", "equals": "1" }
+        },
+        {
+          "step_id": "read",
+          "label_fr": "read()",
+          "operation": { "type": "call", "method": "read", "arguments": [] },
+          "expect": { "type": "returns", "return_kind": "string_equals", "equals": "1" }
+        }
+      ]
+    }
+  ]
+}

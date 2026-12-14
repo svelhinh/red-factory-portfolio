@@ -1,0 +1,54 @@
+name: macOS capability
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-capability:
+    runs-on:
+      - self-hosted
+      - macOS
+      - ARM64
+      - red-factory-macos
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify architecture
+        run: |
+          arch="$(uname -m)"
+          echo "uname -m: ${arch}"
+          test "${arch}" = "arm64"
+
+      - name: macOS version
+        run: sw_vers
+
+      - name: Xcode developer directory
+        run: |
+          dev_dir="$(xcode-select -p)"
+          echo "DEVELOPER_DIR: ${dev_dir}"
+          test -n "${dev_dir}"
+          test -d "${dev_dir}"
+
+      - name: Xcode
+        run: xcodebuild -version
+
+      - name: Swift
+        run: swift --version
+
+      - name: iOS simulator runtimes
+        run: |
+          set -euo pipefail
+          runtimes="$(xcrun simctl list runtimes)"
+          echo "${runtimes}"
+          if ! echo "${runtimes}" | grep -Eiq 'iOS [0-9]'; then
+            echo "No iOS simulator runtime found"
+            exit 1
+          fi

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/visual-review.schema.json",
+  "title": "Visual QA verdict",
+  "description": "Comparison of implementation against approved design reference.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "findings"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "changes_requested"],
+      "description": "Overall visual QA outcome."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "description"],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "layout",
+              "spacing",
+              "typography",
+              "color",
+              "responsive",
+              "accessibility",
+              "missing_element",
+              "other"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "Visual deviations; empty when verdict is pass."
+    }
+  }
+}

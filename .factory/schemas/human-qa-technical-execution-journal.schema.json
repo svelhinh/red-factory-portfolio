@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/human-qa-technical-execution-journal.schema.json",
+  "title": "Human QA technical execution journal",
+  "description": "Append-only journal of allowlisted Factory operator executions bound to a human QA session (Step 11EA).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "qa_session_id",
+    "review_subject_id",
+    "artifact_storage_id",
+    "patch_sha256",
+    "planning_id",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "human_qa_technical_execution_journal.v1"
+    },
+    "qa_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_subject_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "artifact_storage_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "patch_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "planning_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "previous_entry_sha256",
+          "scenario_id",
+          "step_id",
+          "operation_identity",
+          "succeeded",
+          "outcome_fingerprint",
+          "recorded_at"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "previous_entry_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "scenario_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step_id": {
+            "type": ["string", "null"]
+          },
+          "operation_identity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "succeeded": {
+            "type": "boolean"
+          },
+          "exception_type": {
+            "type": ["string", "null"]
+          },
+          "outcome_fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

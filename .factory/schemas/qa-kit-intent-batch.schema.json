@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://red-factory.local/schemas/qa-kit-intent-batch.schema.json",
+  "title": "QA kit semantic intent batch (python_stdlib_v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "batch", "scenarios"],
+  "properties": {
+    "schema_version": {
+      "const": "qa_kit_intent_batch.v1"
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_fingerprint",
+        "batch_index",
+        "batch_id",
+        "scenario_ids"
+      ],
+      "properties": {
+        "session_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "batch_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "batch_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "scenario_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["scenario_id", "launcher_support"],
+        "additionalProperties": true
+      }
+    }
+  }
+}

@@ -1,0 +1,452 @@
+{
+  "schema_version": "qa_operator_guide.v1",
+  "assistance_only": true,
+  "automatic_execution": false,
+  "official_evidence": false,
+  "binds": {
+    "source_plan_sha256": "3db54f8bebd23c53de651c0c8b162a5ce013de70360b06f23bb6954921999161",
+    "planning_id": "live.e2e.11bo.tasks.v1",
+    "scenario_ids": [
+      "QA-TASKS-01",
+      "QA-TASKS-02",
+      "QA-TASKS-03",
+      "QA-TASKS-04",
+      "QA-TASKS-05",
+      "QA-TASKS-06",
+      "QA-TASKS-07",
+      "QA-TASKS-08",
+      "QA-TASKS-09",
+      "QA-TASKS-10",
+      "QA-TASKS-11",
+      "QA-TASKS-12",
+      "QA-TASKS-13"
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario_id": "QA-TASKS-01",
+      "objective_fr": "Importer TaskStore et créer une instance vide.",
+      "prerequisites_fr": [
+        "Le dossier de travail est celui qui contient tasks.py et le dossier tests/."
+      ],
+      "steps": [
+        {
+          "kind": "check",
+          "text": "Ouvrez un terminal dans le dossier qui contient le fichier tasks.py et le dossier tests/. Ne changez pas de dossier ensuite."
+        },
+        {
+          "kind": "command",
+          "language": "shell",
+          "context_fr": "Dans ce terminal, ouvrez un interpréteur Python neuf. Si le message indique que python est introuvable, ne continuez pas : passez à l'action suivante.",
+          "text": "python",
+          "observation_fr": "L'invite >>> s'affiche, sans traceback."
+        },
+        {
+          "kind": "command",
+          "language": "shell",
+          "context_fr": "Uniquement si la commande python a été introuvable. Ne la lancez pas si l'invite >>> est déjà affichée.",
+          "text": "py -3",
+          "observation_fr": "L'invite >>> s'affiche, sans traceback."
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Saisissez ces deux lignes dans l'interpréteur (invite >>>), pas dans le terminal de commandes.",
+          "text": "from tasks import TaskStore\nstore = TaskStore()",
+          "observation_fr": "Aucune exception. L'invite >>> revient."
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-02",
+      "objective_fr": "Vérifier qu'un titre vide ou composé seulement d'espaces est refusé.",
+      "prerequisites_fr": [
+        "L'interpréteur Python du scénario 1 est ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve. Cette ligne remplace un store déjà présent dans cet interpréteur.",
+          "text": "store = TaskStore()"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Titre vide. Le REPL affiche l'erreur puis rend la main : passez ensuite à l'action suivante.",
+          "text": "store.add_task(\"\")",
+          "observation_fr": "ValueError. Le message est : title must not be empty or whitespace-only"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Même instance. Le titre Python est trois espaces, une tabulation, un saut de ligne, puis deux espaces.",
+          "text": "store.add_task(\"   \\t\\n  \")",
+          "observation_fr": "ValueError. Le message est encore : title must not be empty or whitespace-only"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks()",
+          "observation_fr": "[]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-03",
+      "objective_fr": "Ajouter une tâche active et lire son identifiant.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve.",
+          "text": "store = TaskStore()\ntid = store.add_task(\"Acheter du lait\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "tid",
+          "observation_fr": "'1'"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks()",
+          "observation_fr": "[{'id': '1', 'title': 'Acheter du lait', 'status': 'active'}]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-04",
+      "objective_fr": "Terminer une tâche, puis contrôler les filtres completed et active.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve.",
+          "text": "store = TaskStore()\ntid = store.add_task(\"Acheter du lait\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.complete_task(tid)"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"completed\")",
+          "observation_fr": "[{'id': '1', 'title': 'Acheter du lait', 'status': 'completed'}]"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"active\")",
+          "observation_fr": "[]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-05",
+      "objective_fr": "Réactiver une tâche déjà terminée.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve, avec une tâche déjà terminée avant la réactivation.",
+          "text": "store = TaskStore()\ntid = store.add_task(\"Acheter du lait\")\nstore.complete_task(tid)"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.reactivate_task(tid)"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"active\")",
+          "observation_fr": "[{'id': '1', 'title': 'Acheter du lait', 'status': 'active'}]"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"completed\")",
+          "observation_fr": "[]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-06",
+      "objective_fr": "Supprimer une tâche, puis constater l'erreur si le même identifiant est supprimé encore.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve.",
+          "text": "store = TaskStore()\ntid = store.add_task(\"Acheter du lait\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.delete_task(tid)"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks()",
+          "observation_fr": "[]"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.delete_task(tid)",
+          "observation_fr": "KeyError. Le message contient unknown task id."
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-07",
+      "objective_fr": "Vérifier KeyError pour complete, reactivate et delete sur des identifiants absents.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve. Aucun des identifiants suivants n'existe. Après chaque erreur, l'invite revient : lancez l'action suivante dans ce même interpréteur.",
+          "text": "store = TaskStore()"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.complete_task(\"999\")",
+          "observation_fr": "KeyError: \"unknown task id: '999'\""
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.reactivate_task(\"missing\")",
+          "observation_fr": "KeyError: \"unknown task id: 'missing'\""
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.delete_task(\"0\")",
+          "observation_fr": "KeyError: \"unknown task id: '0'\""
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-08",
+      "objective_fr": "Contrôler l'ordre de création après deux ajouts, une complétion, un troisième ajout et une suppression.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve. Le premier appel crée l'id « 1 » (First), le second l'id « 2 » (Second).",
+          "text": "store = TaskStore()\nstore.add_task(\"First\")\nstore.add_task(\"Second\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Termine la tâche First, dont l'id est « 1 » sur cette instance neuve.",
+          "text": "store.complete_task(\"1\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Third reçoit l'id « 3 ». La suppression retire Second, dont l'id est « 2 ».",
+          "text": "store.add_task(\"Third\")\nstore.delete_task(\"2\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks()",
+          "observation_fr": "[{'id': '1', 'title': 'First', 'status': 'completed'}, {'id': '3', 'title': 'Third', 'status': 'active'}]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-09",
+      "objective_fr": "Filtrer plusieurs tâches actives et une tâche terminée.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve. Les ids créés sont « 1 » puis « 2 ».",
+          "text": "store = TaskStore()\nstore.add_task(\"Active one\")\nstore.add_task(\"Will complete\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Termine la tâche Will complete, id « 2 ».",
+          "text": "store.complete_task(\"2\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Another active reçoit l'id « 3 ».",
+          "text": "store.add_task(\"Another active\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks()",
+          "observation_fr": "[{'id': '1', 'title': 'Active one', 'status': 'active'}, {'id': '2', 'title': 'Will complete', 'status': 'completed'}, {'id': '3', 'title': 'Another active', 'status': 'active'}]"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"active\")",
+          "observation_fr": "[{'id': '1', 'title': 'Active one', 'status': 'active'}, {'id': '3', 'title': 'Another active', 'status': 'active'}]"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"completed\")",
+          "observation_fr": "[{'id': '2', 'title': 'Will complete', 'status': 'completed'}]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-10",
+      "objective_fr": "Vérifier le refus d'un filtre de statut invalide.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve contenant une tâche. Le filtre s'évalue ensuite sur ce magasin.",
+          "text": "store = TaskStore()\nstore.add_task(\"Acheter du lait\")"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"pending\")",
+          "observation_fr": "ValueError. Le message est : invalid status filter: 'pending'; must be 'active' or 'completed'"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks(status=\"\")",
+          "observation_fr": "ValueError. Le message est : invalid status filter: ''; must be 'active' or 'completed'"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-11",
+      "objective_fr": "Vérifier que les identifiants 1, 2 et 3 ne sont pas réutilisés après suppression.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve. La dernière ligne affiche les deux premiers identifiants.",
+          "text": "store = TaskStore()\nid1 = store.add_task(\"First\")\nid2 = store.add_task(\"Second\")\n(id1, id2)",
+          "observation_fr": "('1', '2')"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Supprime First, puis ajoute Third. La dernière ligne affiche l'identifiant du troisième ajout.",
+          "text": "store.delete_task(id1)\nid3 = store.add_task(\"Third\")\nid3",
+          "observation_fr": "'3'"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "store.list_tasks()",
+          "observation_fr": "[{'id': '2', 'title': 'Second', 'status': 'active'}, {'id': '3', 'title': 'Third', 'status': 'active'}]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-12",
+      "objective_fr": "Vérifier qu'une modification de la liste retournée ne change pas le magasin.",
+      "prerequisites_fr": [
+        "Interpréteur Python ouvert à la racine du workspace."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Instance neuve. before et returned sont deux listes renvoyées par list_tasks.",
+          "text": "store = TaskStore()\nstore.add_task(\"Original\")\nbefore = store.list_tasks()\nreturned = store.list_tasks()"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Modifie seulement la liste returned. Ce ne sont pas des méthodes de TaskStore.",
+          "text": "returned[0][\"title\"] = \"Mutated\"\nreturned[0][\"status\"] = \"completed\""
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "after = store.list_tasks()\nbefore",
+          "observation_fr": "[{'id': '1', 'title': 'Original', 'status': 'active'}]"
+        },
+        {
+          "kind": "command",
+          "language": "python",
+          "text": "after",
+          "observation_fr": "[{'id': '1', 'title': 'Original', 'status': 'active'}]"
+        }
+      ]
+    },
+    {
+      "scenario_id": "QA-TASKS-13",
+      "objective_fr": "Lancer la suite de tests unitaires fournie avec le projet.",
+      "prerequisites_fr": [
+        "Terminal placé dans le dossier qui contient tasks.py et tests/. Pas l'interpréteur."
+      ],
+      "steps": [
+        {
+          "kind": "command",
+          "language": "python",
+          "context_fr": "Uniquement si l'invite >>> est encore affichée. Cette ligne quitte l'interpréteur et rend le terminal.",
+          "text": "exit()"
+        },
+        {
+          "kind": "command",
+          "language": "shell",
+          "context_fr": "Terminal, à la racine du workspace. Une seule des deux commandes de test suffit.",
+          "text": "python -m unittest tests.test_tasks",
+          "observation_fr": "La sortie se termine par OK."
+        },
+        {
+          "kind": "command",
+          "language": "shell",
+          "context_fr": "Commande de remplacement indiquée par le plan. Inutile si la commande précédente s'est déjà terminée par OK.",
+          "text": "python -m unittest discover -s tests -p test_tasks.py",
+          "observation_fr": "La sortie se termine par OK."
+        },
+        {
+          "kind": "check",
+          "text": "Ce scénario est facultatif. Son résultat ne remplace pas les vérifications des scénarios 1 à 12."
+        }
+      ]
+    }
+  ]
+}

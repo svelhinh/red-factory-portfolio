@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://red-factory.local/schemas/qa-kit-intent.schema.json",
+  "title": "QA kit semantic intent (python_stdlib_v1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scenarios"],
+  "properties": {
+    "schema_version": {
+      "const": "qa_kit_intent.v1"
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/intent_scenario"
+      }
+    }
+  },
+  "$defs": {
+    "intent_scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scenario_id", "launcher_support"],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "launcher_support": {
+          "enum": ["guided", "unsupported"]
+        },
+        "unsupported_reason_fr": {
+          "type": "string"
+        },
+        "instructions_fr": {
+          "type": "string"
+        },
+        "prepare": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prepare_op"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "operator_walkthrough": {
+          "$ref": "#/$defs/operator_walkthrough"
+        }
+      }
+    },
+    "operator_walkthrough": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "verdict_instruction_fr"],
+      "properties": {
+        "reset_at_start": {
+          "type": "boolean"
+        },
+        "reset_instruction_fr": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/walkthrough_step"
+          }
+        },
+        "verdict_instruction_fr": {
+          "type": "string"
+        }
+      }
+    },
+    "walkthrough_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "do_fr",
+        "select_action_id",
+        "expected_observation_fr",
+        "verify_fr",
+        "continue_fr"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "do_fr": {
+          "type": "string"
+        },
+        "select_action_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/walkthrough_input"
+          }
+        },
+        "expected_observation_fr": {
+          "type": "string"
+        },
+        "verify_fr": {
+          "type": "string"
+        },
+        "continue_fr": {
+          "type": "string"
+        },
+        "counts_toward_pass": {
+          "type": "boolean"
+        }
+      }
+    },
+    "walkthrough_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arg_id", "example_fr"],
+      "properties": {
+        "arg_id": {
+          "type": "string"
+        },
+        "example_fr": {
+          "type": "string"
+        },
+        "suggested_value": {
+          "type": "string"
+        }
+      }
+    },
+    "prepare_op": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": ["reset_store"]
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "label_fr", "operation", "expect"],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "label_fr": {
+          "type": "string"
+        },
+        "operation": {
+          "$ref": "#/$defs/operation"
+        },
+        "expect": {
+          "$ref": "#/$defs/expectation"
+        }
+      }
+    },
+    "operation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "method"],
+          "properties": {
+            "type": {
+              "const": "call"
+            },
+            "method": {
+              "type": "string"
+            },
+            "arguments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/argument"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "verify_import"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "binding"],
+          "properties": {
+            "type": {
+              "const": "capture_list_tasks"
+            },
+            "binding": {
+              "type": "string"
+            },
+            "status_filter": {
+              "enum": ["active", "completed"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "binding", "index", "field", "value"],
+          "properties": {
+            "type": {
+              "const": "mutate_captured_task_field"
+            },
+            "binding": {
+              "type": "string"
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "field": {
+              "enum": ["title", "status"]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "argument": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {
+            "type": {
+              "const": "literal_string"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "name"],
+          "properties": {
+            "type": {
+              "const": "binding_ref"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value"],
+          "properties": {
+            "type": {
+              "const": "status_filter"
+            },
+            "value": {
+              "enum": ["active", "completed"]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "null_status_filter"
+            }
+          }
+        }
+      ]
+    },
+    "expectation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "exception"],
+          "properties": {
+            "type": {
+              "const": "raises"
+            },
+            "exception": {
+              "enum": ["ValueError", "KeyError"]
+            },
+            "message_contains": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "no_exception"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "return_kind"],
+          "properties": {
+            "type": {
+              "const": "returns"
+            },
+            "return_kind": {
+              "enum": ["non_empty_string", "string_equals"]
+            },
+            "equals": {
+              "type": "string"
+            },
+            "bind": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "tasks"],
+          "properties": {
+            "type": {
+              "const": "task_list"
+            },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expected_task"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "binding_a", "binding_b"],
+          "properties": {
+            "type": {
+              "const": "lists_equal"
+            },
+            "binding_a": {
+              "type": "string"
+            },
+            "binding_b": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "expected_task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "status"],
+      "properties": {
+        "id_binding": {
+          "type": "string"
+        },
+        "id_literal": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["active", "completed"]
+        }
+      }
+    }
+  }
+}

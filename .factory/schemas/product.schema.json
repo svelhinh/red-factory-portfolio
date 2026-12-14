@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/product.schema.json",
+  "title": "Product stage output",
+  "description": "Structured output from the Product agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "acceptance_criteria",
+    "requires_ui",
+    "security_risk"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise feature specification."
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Testable acceptance criteria."
+    },
+    "requires_ui": {
+      "type": "boolean",
+      "description": "Whether a design stage is required before implementation."
+    },
+    "security_risk": {
+      "type": "string",
+      "enum": ["low", "medium", "high"],
+      "description": "Initial security risk classification."
+    }
+  }
+}

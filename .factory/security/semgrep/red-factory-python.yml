@@ -1,0 +1,14 @@
+rules:
+  - id: red-factory.python.subprocess-shell-true
+    languages:
+      - python
+    severity: ERROR
+    message: >-
+      Red Factory subprocess execution must use argument arrays with shell
+      execution disabled (shell=True is not allowed).
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+      - pattern: subprocess.check_call(..., shell=True, ...)
+      - pattern: subprocess.check_output(..., shell=True, ...)

@@ -1,0 +1,97 @@
+name: Factory Full Regression
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".factory/scripts/factory_core/feature_publication.py"
+      - ".factory/scripts/factory_core/feature_branch.py"
+      - ".factory/scripts/factory_core/feature_delivery.py"
+      - ".factory/scripts/factory_core/feature_recovery.py"
+      - ".factory/scripts/factory_core/feature_integration.py"
+      - ".factory/scripts/factory_core/feature_review.py"
+      - ".factory/scripts/factory_core/feature_human_qa.py"
+      - ".factory/scripts/factory_core/repository_baseline_publication.py"
+      - ".factory/scripts/factory_core/repository_bootstrap.py"
+      - ".factory/scripts/factory_core/repository_provisioning.py"
+      - ".factory/scripts/factory_core/workspace_lease.py"
+      - ".factory/scripts/factory_core/workspace_delta.py"
+      - ".factory/factory_test_manifest.yaml"
+      - ".factory/scripts/factory_test_runner.py"
+      - ".github/workflows/factory-ci.yml"
+      - ".github/workflows/factory-regression-ci.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".factory/scripts/factory_core/feature_publication.py"
+      - ".factory/scripts/factory_core/feature_branch.py"
+      - ".factory/scripts/factory_core/feature_delivery.py"
+      - ".factory/scripts/factory_core/feature_recovery.py"
+      - ".factory/scripts/factory_core/feature_integration.py"
+      - ".factory/scripts/factory_core/feature_review.py"
+      - ".factory/scripts/factory_core/feature_human_qa.py"
+      - ".factory/scripts/factory_core/repository_baseline_publication.py"
+      - ".factory/scripts/factory_core/repository_bootstrap.py"
+      - ".factory/scripts/factory_core/repository_provisioning.py"
+      - ".factory/scripts/factory_core/workspace_lease.py"
+      - ".factory/scripts/factory_core/workspace_delta.py"
+      - ".factory/factory_test_manifest.yaml"
+      - ".factory/scripts/factory_test_runner.py"
+      - ".github/workflows/factory-ci.yml"
+      - ".github/workflows/factory-regression-ci.yml"
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: factory-regression-${{ github.workflow }}-${{ github.event.schedule || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  factory-full-regression:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on:
+      - self-hosted
+      - Windows
+      - X64
+      - red-factory-windows
+    timeout-minutes: 40
+    env:
+      FACTORY_PYTHON: 'C:\Program Files\Python312\python.exe'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify Python 3.12
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" --version
+          "%FACTORY_PYTHON%" -c "import sys; v=sys.version_info; assert v.major == 3 and v.minor == 12, f'need Python 3.12, got {sys.version}'"
+
+      - name: Install dependencies
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" -m pip install -r .factory/requirements.txt
+
+      - name: Compile check
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" -m compileall -q .factory/scripts
+
+      - name: Verify clean checkout contract
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" .factory\scripts\factory_test_runner.py --verify-clean-checkout
+
+      - name: Run factory tests (tier C full regression)
+        shell: cmd
+        run: |
+          "%FACTORY_PYTHON%" .factory\scripts\factory_test_runner.py --tier c

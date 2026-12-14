@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/design-approval.schema.json",
+  "title": "Human design approval",
+  "description": "Explicit human gate for DESIGN to IMPLEMENTATION; not produced by the Designer agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["design_iteration_id", "decision", "actor_type"],
+  "properties": {
+    "design_iteration_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Design revision this human decision applies to (must match the design artifact)."
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["approved", "changes_requested"],
+      "description": "Human decision on the proposed design contract."
+    },
+    "actor_type": {
+      "type": "string",
+      "enum": ["human"],
+      "description": "Only human actors may authorize implementation."
+    }
+  }
+}

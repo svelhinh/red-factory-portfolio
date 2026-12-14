@@ -1,0 +1,16 @@
+Implement a small standalone in-memory task-management module for the existing Python project (stdlib only).
+
+Deliverables (if compatible with the project baseline; inspect first):
+- tasks.py — TaskStore with stable unique IDs, creation-order listing, add/complete/reactivate/delete/list/filter
+- tests/test_tasks.py — unit tests for all behaviors
+
+Public behavior:
+- add_task(title): reject empty/whitespace titles; new tasks are active; return task id
+- complete_task(task_id), reactivate_task(task_id), delete_task(task_id)
+- list_tasks(), list_tasks(status) where status is active or completed; invalid filter errors
+- unknown task IDs: clear consistent errors
+- IDs unique in store, never reused after deletion
+- listing must not mutate stored tasks
+- deterministic creation order
+
+Constraints: Python standard library only; no UI, network, database, file persistence, or external dependencies. Do not modify or depend on favorites.py or any unmerged feature branch.

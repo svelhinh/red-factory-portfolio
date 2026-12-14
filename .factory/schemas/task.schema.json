@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/task.schema.json",
+  "title": "Task envelope",
+  "description": "Shared task state carried through the M0 workflow.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "state",
+    "requires_ui",
+    "security_risk",
+    "blocking_reason"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable task identifier."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Short human-readable task title."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "new",
+        "product",
+        "design",
+        "implementation",
+        "review",
+        "security",
+        "qa",
+        "visual_qa",
+        "human_qa",
+        "release",
+        "done"
+      ],
+      "description": "Current workflow state."
+    },
+    "requires_ui": {
+      "type": "boolean",
+      "description": "Whether the task needs design and visual QA paths."
+    },
+    "security_risk": {
+      "type": "string",
+      "enum": ["low", "medium", "high"],
+      "description": "Assessed security exposure for routing and security stage."
+    },
+    "blocking_reason": {
+      "type": ["string", "null"],
+      "enum": ["credentials", "human_decision", "external_config", null],
+      "description": "Active human-only blocker, or null when not blocked."
+    }
+  }
+}

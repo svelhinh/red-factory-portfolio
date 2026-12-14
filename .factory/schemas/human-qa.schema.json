@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redfactory.local/schemas/human-qa.schema.json",
+  "title": "Human QA verdict",
+  "description": "Mandatory human release gate outcome.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "feedback"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["approved", "rejected"],
+      "description": "Human QA decision."
+    },
+    "feedback": {
+      "type": ["string", "null"],
+      "description": "Rejection rationale or notes; null when approved."
+    }
+  }
+}
